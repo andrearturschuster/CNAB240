@@ -343,6 +343,9 @@
     line-height:1;font-size:16px;flex:none;display:grid;place-items:center}
   .rsb-clear:hover{background:#e6ebe7;color:var(--ink)}
   .rsb-count{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;flex:none}
+  .rsb-all{border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;border-radius:7px;
+    padding:4px 10px;font-size:12.5px;font-family:inherit;flex:none;white-space:nowrap}
+  .rsb-all:hover{background:#e6ebe7}
   .rf-empty{margin:-4px 0 16px;padding:9px 12px;border-radius:8px;background:var(--paper);border:1px solid var(--line);
     color:var(--muted);font-size:13px}
   .vmsg.info{color:#3a4da0}
@@ -491,7 +494,7 @@
 <!-- Catálogo completo de bancos/ícones (opcional): se presente ao lado do index.html,
      expõe window.BANCOS_CATALOGO com TODOS os 285 ícones para uso futuro. O app funciona
      normalmente mesmo sem este arquivo (diretório e ícones essenciais já vêm embutidos). -->
-<script src="bancos-catalogo.js" onerror="/* catálogo opcional ausente — segue sem ele */"></script>
+<script src="bancos-catalogo.js" defer onerror="/* catálogo opcional ausente — segue sem ele */"></script>
 <script>/* aplica o tema salvo antes de renderizar (evita flash) */try{var _m=localStorage.getItem('cnab-theme')||'system';var _d=_m==='dark'||(_m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',_d?'dark':'light');}catch(e){}</script>
 </head>
 <body>
@@ -640,6 +643,7 @@
     <input id="recSearch" class="rec-search" type="text" placeholder="Buscar por título, favorecido, documento ou linha…" oninput="applyRecSearch()" aria-label="Buscar registros">
     <span class="rsb-count" id="recSearchCount"></span>
     <button class="rsb-clear" id="recSearchClear" onclick="clearRecSearch()" hidden aria-label="Limpar busca">×</button>
+    <button class="rsb-all" onclick="toggleAllRecs()" id="btnToggleAll">Expandir tudo</button>
   </div>
   <div id="records"></div>
 </div>
@@ -1196,15 +1200,28 @@ const LAYOUTS_SICREDI = {
     F('Código/Documento do Favorecido',211,225,'X(015)'),F('Aviso ao Favorecido',226,226,'X(001)'),
     F('Uso Exclusivo SIAPE',227,232,'X(006)',{filler:1}),F('Emissão de Aviso (Filler)',233,240,'X(008)',{filler:1})]},
 
-  // ---- Segmento B — PIX Transferência (pág. 12) ----
+  // ---- Segmento B — PIX Transferência, chaves 01/02/03/04 (pág. 12, 2ª tabela) ----
   'BPIX':{title:'Segmento B — PIX Transferência',badge:'',fields:[
     F('Código do Banco',1,3,'9(003)'),F('Lote de Serviço',4,7,'9(004)'),F('Tipo de Registro',8,8,'9(001)'),
     F('Nº Seq. do Registro no Lote',9,13,'9(005)'),F('Código do Segmento',14,14,'X(001)'),
     F('Tipo de Identificação Chave PIX',15,16,'X(002)',{d:'pixkey'}),F('Filler',17,17,'X(001)',{filler:1}),
     F('Tipo de Inscrição Favorecido',18,18,'9(001)',{d:'inscr'}),F('CNPJ/CPF do Favorecido',19,32,'9(014)',{doc:1}),
-    F('Informação 10',33,62,'X(030)'),F('Informação 11 / Dados Bancários',63,127,'X(065)'),
+    F('Informação 10',33,62,'X(030)'),F('Informação 11',63,127,'X(065)'),
     F('Chave PIX (Tel/E-mail/Aleatória)',128,226,'X(099)'),F('Uso Reservado do Banco',227,232,'X(006)',{filler:1}),
     F('Filler',233,240,'X(008)',{filler:1})]},
+
+  // ---- Segmento B — PIX Dados Bancários, chave 05 (pág. 12, 3ª tabela + Nota G024) ----
+  // A chave ocupa 068-091 e é composta por CPF/CNPJ + ISPB do banco + tipo de conta.
+  'BPIX05':{title:'Segmento B — PIX Dados Bancários',badge:'',fields:[
+    F('Código do Banco',1,3,'9(003)'),F('Lote de Serviço',4,7,'9(004)'),F('Tipo de Registro',8,8,'9(001)'),
+    F('Nº Seq. do Registro no Lote',9,13,'9(005)'),F('Código do Segmento',14,14,'X(001)'),
+    F('Tipo de Identificação Chave PIX',15,16,'X(002)',{d:'pixkey'}),F('Filler',17,17,'X(001)',{filler:1}),
+    F('Tipo de Inscrição Favorecido',18,18,'9(001)',{d:'inscr'}),F('CNPJ/CPF do Favorecido',19,32,'9(014)',{doc:1}),
+    F('Informação 10',33,62,'X(030)'),F('Informação 11',63,67,'X(005)'),
+    F('Chave — CPF/CNPJ do Favorecido',68,81,'X(014)',{doc:1}),F('Chave — ISPB do Banco',82,89,'X(008)'),
+    F('Chave — Tipo de Conta',90,91,'X(002)',{d:'tipoConta'}),
+    F('Uso Reservado do Banco',92,232,'X(141)',{filler:1}),F('Filler',233,240,'X(008)',{filler:1})]},
+
   'J':{title:'Segmento J — Pagamento de Boleto',badge:'',fields:[
     F('Código do Banco',1,3,'9(003)'),F('Lote de Serviço',4,7,'9(004)'),F('Tipo de Registro',8,8,'9(001)'),
     F('Nº Seq. do Registro no Lote',9,13,'9(005)'),F('Código do Segmento',14,14,'X(001)'),F('Tipo de Movimento',15,15,'9(001)',{d:'mov'}),
@@ -1213,6 +1230,18 @@ const LAYOUTS_SICREDI = {
     F('Valor Multa + Juros',130,144,'9(015)',{dec:1}),F('Data do Pagamento',145,152,'9(008)',{date:1}),F('Valor do Pagamento',153,167,'9(015)',{dec:1}),
     F('Quantidade de Moeda',168,182,'9(015)'),F('Nº Documento Cliente',183,202,'X(020)'),F('Nº Documento Banco',203,222,'X(020)',{filler:1}),
     F('Código da Moeda',223,224,'9(002)'),F('Filler',225,230,'X(006)',{filler:1}),F('Ocorrências p/ Retorno',231,240,'X(010)',{filler:1})]},
+
+  // ---- Segmento J — PIX QR Code, forma 47 (pág. 19) ----
+  // Mesmas posições do J de boleto; o código de barras não é usado (zeros ou brancos).
+  'JPIX':{title:'Segmento J — PIX QR Code',badge:'',fields:[
+    F('Código do Banco',1,3,'9(003)'),F('Lote de Serviço',4,7,'9(004)'),F('Tipo de Registro',8,8,'9(001)'),
+    F('Nº Seq. do Registro no Lote',9,13,'9(005)'),F('Código do Segmento',14,14,'X(001)'),F('Tipo de Movimento',15,15,'9(001)',{d:'mov'}),
+    F('Código de Instrução',16,17,'9(002)',{d:'instr'}),F('Código de Barras (não usado no QR Code)',18,61,'X(044)',{filler:1}),F('Nome do Beneficiário',62,91,'X(030)'),
+    F('Data do Vencimento',92,99,'9(008)',{date:1}),F('Valor Nominal do Título',100,114,'9(015)',{dec:1}),F('Valor Desconto + Abatimento',115,129,'9(015)',{dec:1}),
+    F('Valor Multa + Juros',130,144,'9(015)',{dec:1}),F('Data do Pagamento',145,152,'9(008)',{date:1}),F('Valor do Pagamento',153,167,'9(015)',{dec:1}),
+    F('Quantidade de Moeda',168,182,'9(015)'),F('Nº Documento Cliente',183,202,'X(020)'),F('Nº Documento Banco',203,222,'X(020)',{filler:1}),
+    F('Código da Moeda',223,224,'9(002)'),F('Filler',225,230,'X(006)',{filler:1}),F('Ocorrências p/ Retorno',231,240,'X(010)',{filler:1})]},
+
   'J52':{title:'Segmento J-52 — Dados do Boleto',badge:'',fields:[
     F('Código do Banco',1,3,'9(003)'),F('Lote de Serviço',4,7,'9(004)'),F('Tipo de Registro',8,8,'9(001)'),
     F('Nº Seq. do Registro no Lote',9,13,'9(005)'),F('Código do Segmento',14,14,'X(001)'),F('Filler',15,15,'X(001)',{filler:1}),
@@ -1788,10 +1817,13 @@ function recordKeySicredi(line,ctx){
   if(t==='3'){
     const seg = line.charAt(13);
     if(seg==='A') return 'A';
-    if(seg==='B') return forma==='45' ? 'BPIX' : 'B';
+    if(seg==='B'){
+      if(forma!=='45') return 'B';
+      return slice(line,15,16)==='05' ? 'BPIX05' : 'BPIX';  // chave 05 = dados bancários (Nota G024)
+    }
     if(seg==='J'){
       if(slice(line,18,19)==='52') return forma==='47' ? 'J52PIX' : 'J52';
-      return 'J'; // boleto ou QR Code (mesma estrutura)
+      return forma==='47' ? 'JPIX' : 'J';
     }
     if(seg==='N'){
       const trib=slice(line,133,134);
@@ -1858,7 +1890,7 @@ function fmtDoc(d){
   if(n.length<=11){const c=n.padStart(11,'0'); return c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');}
   const c=n.padStart(14,'0'); return c.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');
 }
-function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 
 /* ---------- validadores ---------- */
 function valCPF(c){c=(c||'').replace(/\D/g,'');c=c.slice(-11).padStart(11,'0');if(/^(\d)\1+$/.test(c))return false;
@@ -1943,6 +1975,82 @@ function validateAll(D){
 }
 
 /* ===== regras SICREDI (comportamento original) ===== */
+/* ===== estrutura do arquivo SICREDI =====
+   Notas G007 (numeração de lotes) e G012 (sequencial no lote), tabela de
+   segmentos obrigatórios (itens 4.3/4.4) e limites do item 4.3.
+   Correspondem às ocorrências de rejeição AA, AH, AO, H1, HG, HH e YB. */
+// forma de lançamento → {seg, comp:[chaves aceitas para o complemento], rotulo}
+const SICREDI_PARES = {
+  '01':{seg:'A',comp:['B'],rotulo:'B'},        '10':{seg:'A',comp:['B'],rotulo:'B'},
+  '41':{seg:'A',comp:['B'],rotulo:'B'},        '45':{seg:'A',comp:['BPIX','BPIX05'],rotulo:'B'},
+  '30':{seg:'J',comp:['J52'],rotulo:'J-52'},   '31':{seg:'J',comp:['J52'],rotulo:'J-52'},
+  '47':{seg:'JPIX',comp:['J52PIX'],rotulo:'J-52'}
+};
+function structuralSicredi(D,iss,h){
+  const {addF}=h;
+  if(!D.length) return;
+  const rec=(i,sev,msg)=>iss[i].rec.push({sev,msg});
+  const last=D.length-1;
+  const ehDetalhe=k=>!['0','1','5','9'].includes(k);
+
+  // ---- Header e Trailer de Arquivo (Nota G007; ocorrências AA e H1) ----
+  if(D[0].key!=='0') rec(0,'error','Arquivo sem Header de Arquivo (registro tipo 0) na primeira linha.');
+  else if(slice(D[0].line,4,7)!=='0000') addF(0,4,7,'error','Lote de Serviço do Header de Arquivo deve ser "0000" (Nota G007).');
+
+  const iTr=D.findIndex(r=>r.key==='9');
+  if(iTr<0) rec(last,'error','Arquivo sem Trailer de Arquivo (registro tipo 9) — ocorrência H1.');
+  else{
+    if(iTr!==last) rec(iTr,'error','O Trailer de Arquivo (tipo 9) deve ser o último registro do arquivo.');
+    if(slice(D[iTr].line,4,7)!=='9999') addF(iTr,4,7,'error','Lote de Serviço do Trailer de Arquivo deve ser "9999" (Nota G007).');
+  }
+
+  // ---- Lotes: numeração, sequencial, pares de segmentos e limites ----
+  let nLotes=0, lote=null;
+  const fecha=(temTrailer)=>{
+    if(!lote) return;
+    if(lote.movs>10000) rec(lote.iH,'error','Lote com '+lote.movs+' movimentos — o Sicredi aceita no máximo 10.000 por lote (item 4.3).');
+    if(!temTrailer) rec(lote.iH,'error','Lote '+lote.num+' sem Trailer de Lote (registro tipo 5).');
+    lote=null;
+  };
+  D.forEach((r,i)=>{
+    const L=r.line, num=slice(L,4,7);
+    if(r.key==='1'){
+      fecha(false); nLotes++;
+      const esperado=String(nLotes).padStart(4,'0');
+      if(num!==esperado) addF(i,4,7,'error','Lote de Serviço deve começar em "0001" e crescer de 1 em 1 — esperado "'+esperado+'" (Nota G007, ocorrência HH).');
+      if(nLotes===71) rec(i,'error','Arquivo com mais de 70 lotes — o Sicredi aceita no máximo 70 por arquivo (item 4.3).');
+      lote={iH:i,num,seq:0,movs:0,forma:slice(L,12,13)};
+      return;
+    }
+    if(r.key==='5'){
+      if(lote && num!==lote.num) addF(i,4,7,'error','Lote de Serviço do Trailer de Lote ("'+num+'") diferente do Header de Lote ("'+lote.num+'").');
+      fecha(true); return;
+    }
+    if(r.key==='9') return;
+    if(!lote) return;
+
+    // todos os registros do lote carregam o mesmo número de lote
+    if(num!==lote.num) addF(i,4,7,'error','Lote de Serviço "'+num+'" diferente do Header de Lote ("'+lote.num+'") — Nota G007.');
+
+    if(ehDetalhe(r.key)){
+      lote.movs++;
+      // Nota G012 / ocorrências AH e HG — sequencial começa em 00001 em cada lote e cresce de 1 em 1
+      lote.seq++;
+      const seqEsp=String(lote.seq).padStart(5,'0'), seqLido=slice(L,9,13);
+      if(seqLido!==seqEsp) addF(i,9,13,'error','Nº sequencial do registro no lote deve ser "'+seqEsp+'" — cada lote começa em "00001" e cresce de 1 em 1 (Nota G012, ocorrência AH).');
+
+      // segmentos obrigatórios em par (itens 4.3/4.4; ocorrências AO e YB)
+      const par=SICREDI_PARES[lote.forma];
+      if(par && r.key===par.seg){
+        const prox=D[i+1];
+        if(!prox || !par.comp.includes(prox.key) || slice(prox.line,4,7)!==lote.num)
+          addF(i,14,14,'error','Segmento '+par.rotulo+' é obrigatório logo após o segmento '+slice(L,14,14)+' na forma de lançamento '+lote.forma+' (itens 4.3/4.4).');
+      }
+    }
+  });
+  fecha(false);
+}
+
 function rulesSicredi(D,iss,h){
   const {addF,checkDoc}=h;
   D.forEach((r,i)=>{
@@ -1975,11 +2083,24 @@ function rulesSicredi(D,iss,h){
     if(r.key==='B') checkDoc(i,L,18,19,32);
     if(r.key==='BPIX'){
       const tk=slice(L,15,16); if(!DM('pixkey',tk)) addF(i,15,16,'error','Tipo de identificação da chave PIX inválido (01 Tel / 02 E-mail / 03 CPF-CNPJ / 04 Aleatória / 05 Dados Bancários — Nota G022).');
-      // chave 05 (dados bancários) exige banco/agência/conta no Segmento A → conferido lá; aqui valida o CPF/CNPJ quando informado
-      if(['03','05'].includes(tk)) checkDoc(i,L,18,19,32);
+      if(tk==='03') checkDoc(i,L,18,19,32);
       // chaves 01/02/04 exigem a chave preenchida em 128-226
       if(['01','02','04'].includes(tk) && slice(L,128,226).trim()==='')
         addF(i,128,226,'warn','Chave PIX (Telefone/E-mail/Aleatória) não informada nas posições 128-226.');
+    }
+    // chave 05 — dados bancários: a chave (068-091) é CPF/CNPJ + ISPB + tipo de conta (Nota G024)
+    if(r.key==='BPIX05'){
+      checkDoc(i,L,18,19,32);
+      const chave=slice(L,68,91);
+      if(!chave.trim() || /^0+$/.test(chave)){
+        addF(i,68,91,'error','Chave PIX de dados bancários é obrigatória nas posições 068-091: CPF/CNPJ do favorecido + ISPB do banco + tipo de conta (Nota G024).');
+      }else{
+        checkDoc(i,L,18,68,81);
+        const ispb=slice(L,82,89);
+        if(!/^\d{8}$/.test(ispb) || /^0+$/.test(ispb)) addF(i,82,89,'error','ISPB do banco do favorecido deve ter 8 dígitos (Nota G024).');
+        const tc=slice(L,90,91);
+        if(!DM('tipoConta',tc)) addF(i,90,91,'error','Tipo de conta inválido — 01 corrente, 02 pagamentos, 03 poupança (Nota G024).');
+      }
     }
     if(['N1','N2','N3'].includes(r.key)){
       const tc=slice(L,117,118);
@@ -1989,8 +2110,17 @@ function rulesSicredi(D,iss,h){
     }
     if(r.key==='A'){
       const cam=slice(L,18,20); if(cam.trim() && !DM('camara',cam)) addF(i,18,20,'warn','Câmara de compensação fora do domínio (000/018/888/009).');
+      // item 4.4 — crédito em conta-corrente só para conta Sicredi, sempre de 6 dígitos
+      if(r.forma==='01'){
+        const bf=slice(L,21,23);
+        if(bf!=='748') addF(i,21,23,'error','Crédito em Conta-Corrente (forma 01) só é permitido para conta do Sicredi — banco favorecido deve ser "748" (item 4.4). Para outros bancos use TED (41) ou PIX dados bancários (45).');
+        const conta=slice(L,30,41).replace(/^0+/,'');
+        if(conta.length>6) addF(i,30,41,'error','Conta do favorecido com '+conta.length+' dígitos — na forma 01 a conta Sicredi tem sempre 6 dígitos (item 4.4). Contas Woop/Plataforma devem ir por PIX dados bancários.');
+      }
     }
   });
+  // estrutura do arquivo (numeração de lotes, sequencial, pares de segmentos, limites)
+  structuralSicredi(D,iss,h);
   // conferência cruzada (trailers) — usa a config valueField do banco ativo,
   // cobrindo A/J/O e as variantes de N (N1/N2/N3).
   crossCheckGeneric(D,iss,h);
@@ -2653,6 +2783,7 @@ function rulesBB(D,iss,h){
 
 /* ---------- render ---------- */
 let DATA=[];
+let RECIDENT={};                  // idx do registro → {doc,nome,valor,data} do lançamento
 let CURRENT_FILE='arquivo';
 function showEmptyState(){
   document.getElementById('summary').innerHTML='';
@@ -3071,7 +3202,7 @@ const BANKS = {
     retorno:{ remRetField:[143,143], ocorrField:[231,240], ocorrDict:'ocorr' },
     valueField: r => {
       if(r.key==='A') return [120,134];
-      if(r.key==='J') return [153,167];
+      if(r.key==='J'||r.key==='JPIX') return [153,167];
       if(r.key==='O') return [108,122];
       if(['N','N1','N2','N3'].includes(r.key)) return [96,110];
       return null;
@@ -3240,6 +3371,20 @@ function render(lines){
 
   // No modo Retorno não validamos os campos: exibimos apenas o status do banco.
   ISSUES = IS_RETORNO ? DATA.map(()=>({fields:{},rec:[]})) : validateAll(DATA);
+
+  // 4) identidade do lançamento (favorecido / valor) exibida no cabeçalho de cada painel.
+  //    B, J-52 e Z herdam do segmento de pagamento que complementam — são o mesmo lançamento.
+  RECIDENT = {};
+  {
+    let herda=null;
+    DATA.forEach(r=>{
+      if(['0','1','5','9'].includes(r.key)){ herda=null; return; }
+      const id=retornoIdent(r);
+      if(id){ herda=id; RECIDENT[r.idx]=id; }
+      else if(herda) RECIDENT[r.idx]=herda;
+    });
+  }
+
   renderSummary();
   const root=document.getElementById('records');
   root.innerHTML = DATA.map(renderRecord).join('');
@@ -3247,6 +3392,7 @@ function render(lines){
   applyRetFilter();
   const rsb=document.getElementById('recSearchBar');
   if(rsb) rsb.hidden = !DATA.length;
+  const bta=document.getElementById('btnToggleAll'); if(bta) bta.textContent='Expandir tudo';  // re-render volta tudo recolhido
   const rsi=document.getElementById('recSearch'); if(rsi) rsi.value=REC_QUERY;   // preserva a busca ao re-renderizar
   applyRecSearch();
   refreshValidationUI();
@@ -3310,7 +3456,7 @@ function interp(line,f){
 }
 function recBadge(key){
   const map={'1B':'Header Lote','1T':'Header Lote','5O':'Trailer Lote','5T':'Trailer Lote',
-    'ANF':'Seg A','BPIX':'Seg B','BT':'Seg B','J52':'J-52','J52PIX':'J-52 PIX','FSEG':'Seg F',
+    'ANF':'Seg A','BPIX':'Seg B','BPIX05':'Seg B','BT':'Seg B','JPIX':'Seg J','J52':'J-52','J52PIX':'J-52 PIX','FSEG':'Seg F',
     'N1':'Seg N','N2':'Seg N','N3':'Seg N','N4':'Seg N','N5':'Seg N','N6':'Seg N','N7':'Seg N','N8':'Seg N'};
   if(map[key]) return map[key];
   if('01359'.includes(key) && key.length===1) return 'Tipo '+key;
@@ -3369,12 +3515,12 @@ function renderRecord(r){
 
   const extFlagRet = (IS_RETORNO && retBlock) ? `<span class="rec-ext oc-${(ocorrenciasDe(r)||[{status:'info'}])[0].status}">${OCORR_ROTULO[(ocorrenciasDe(r)||[{status:'info'}])[0].status]}</span>` : '';
 
-  // identificação do título no cabeçalho (só no modo Retorno)
+  // identificação do lançamento no cabeçalho (favorecido e valor, em remessa e retorno)
   let docChip='', subLine='';
-  if(IS_RETORNO){
-    const id=retornoIdent(r);
+  {
+    const id=RECIDENT[r.idx];
     if(id){
-      if(id.doc) docChip=`<span class="rec-doc"><span class="lbl">Título</span>${esc(id.doc)}</span>`;
+      if(IS_RETORNO && id.doc) docChip=`<span class="rec-doc"><span class="lbl">Título</span>${esc(id.doc)}</span>`;
       const its=[];
       if(id.nome)  its.push(`<span class="it"><span class="lbl">Favorecido</span><b>${esc(id.nome)}</b></span>`);
       if(id.valor) its.push(`<span class="it"><span class="lbl">Valor</span><b>${esc(id.valor)}</b></span>`);
@@ -3382,10 +3528,10 @@ function renderRecord(r){
       if(its.length) subLine=`<div class="rec-sub">${its.join('')}</div>`;
     }
   }
-  const collapsed = IS_RETORNO ? ' collapsed' : '';
+  const collapsed = ' collapsed';   // painéis começam recolhidos; "Expandir tudo" abre todos
   const retSt = IS_RETORNO ? (statusPrincipal(r)||'') : '';
   // texto pesquisável do registro (linha, tipo, título, favorecido, documento, valor) — sem acento p/ busca
-  const idAny = retornoIdent(r) || {};
+  const idAny = RECIDENT[r.idx] || {};
   const searchText = foldSearch(['linha '+(r.idx+1), (r.idx+1), badge, title, idAny.doc, idAny.nome, idAny.valor]
     .filter(Boolean).join(' '));
 
@@ -3420,6 +3566,20 @@ function toggle(i){
   if(head) head.setAttribute('aria-expanded', collapsed?'false':'true');
 }
 function recKey(e,i){ if(e.key==='Enter'||e.key===' '||e.key==='Spacebar'){ e.preventDefault(); toggle(i); } }
+/* expande/recolhe todos os painéis visíveis de uma vez */
+function toggleAllRecs(){
+  const cards=[...document.querySelectorAll('#records .rec')]
+    .filter(c=>!c.classList.contains('rec-nomatch') && !c.classList.contains('rec-hidden'));
+  if(!cards.length) return;
+  const abrir=cards.some(c=>c.classList.contains('collapsed'));
+  cards.forEach(c=>{
+    c.classList.toggle('collapsed', !abrir);
+    const head=c.querySelector('.rec-head');
+    if(head) head.setAttribute('aria-expanded', abrir?'true':'false');
+  });
+  const btn=document.getElementById('btnToggleAll');
+  if(btn) btn.textContent = abrir ? 'Recolher tudo' : 'Expandir tudo';
+}
 
 /* ---------- copiar (linha bruta / campo) + toast ---------- */
 function copyLine(i,btn){ const el=document.getElementById('raw'+i); copyText(el?el.textContent:'', btn); }
@@ -3911,7 +4071,7 @@ function highlight(tr){
 /* ---------- exemplos de remessa por banco (.REM) ---------- */
 // gerados e validados (validateAll → 0 erros); CNPJ/CPF com DV válido; trailers conferidos.
 const SAMPLES = {
-  '748': '748000000000000002112223330001810001000000000000000001234500000001234560EMPRESA EXEMPLO LTDA          SICREDI                       000000000010107202612000000000108900000000000000000000000000000000000000000000000000000000000000000000000000\n74800011C200104502112223330001810001000000000000000001234500000001234560EMPRESA EXEMPLO LTDA          PAGAMENTO A FORNECEDORES                RUA EXEMPLO                   00100000000000000000SAO PAULO           01000000SP000000000000000000\n7480001300001A00000000100012300000009876540FORNECEDOR EXEMPLO SA         NF00012345          02072026BRL0000000000000000000000001500000000000000000000000000000000000000000000000PAGAMENTO NF 12345                      00000000000000000000000\n7480001300002B000100052998224725RUA DO FORNECEDOR             00250000000000000000CENTRO         SAO PAULO           01001000SP00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n748000150000000000000040000000000001500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n748999990000000000000010000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
+  '748': '748000000000000002112223330001810001000000000000000001234500000001234560EMPRESA EXEMPLO LTDA          SICREDI                       000000000010107202612000000000108900000000000000000000000000000000000000000000000000000000000000000000000000\n74800011C200104502112223330001810001000000000000000001234500000001234560EMPRESA EXEMPLO LTDA          PAGAMENTO A FORNECEDORES                RUA EXEMPLO                   00100000000000000000SAO PAULO           01000000SP000000000000000000\n7480001300001A00000074800012300000009876540FORNECEDOR EXEMPLO SA         NF00012345          02072026BRL0000000000000000000000001500000000000000000000000000000000000000000000000PAGAMENTO NF 12345                      00000000000000000000000\n7480001300002B000100052998224725RUA DO FORNECEDOR             00250000000000000000CENTRO         SAO PAULO           01001000SP00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n748000150000000000000040000000000001500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n748999990000000000000010000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
   '341': '341000000000000802112223330001810000000000000000000001234000000001234506EMPRESA EXEMPLO LTDA          ITAU UNIBANCO SA              000000000011507202612000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n34100011C200104002112223330001810000000000000000000001234000000001234506EMPRESA EXEMPLO LTDA          PAGAMENTO FORNECEDORES        0000000000RUA EXEMPLO                   00000000000000000000SAO PAULO           00000000SP000000000000000000\n3410001300001A000000341123453000000012345 6FORNECEDOR EXEMPLO SA         NF00012345          16072026BRL0000000000000000000000001500000000000000000000000000000000000000000000000PAGAMENTO NF 12345  0000000000000000000000000000000000000000000\n3410001300002B000100052998224725RUA DO FORNECEDOR             00000000000000000000000000000000000SAO PAULO           00000000SP                                                                                                    0000000000000\n341000150000000000000040000000000001500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n341999990000000000000010000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
   '001': '001000000000000002112223330001810001234560126000000001234000000001234500EMPRESA EXEMPLO LTDA          BANCO DO BRASIL SA            000000000011507202612000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n00100011C200100002112223330001810001234560126000000001234000000001234500EMPRESA EXEMPLO LTDA          PAGAMENTO A FORNECEDORES                RUA EXEMPLO                   00000000000000000000SAO PAULO           00000000SP000000000000000000\n0010001300001A00000000101234000000009876500FORNECEDOR EXEMPLO SA         NF00012345          16072026BRL0000000000000000000000001500000000000000000000000000000000000000000000000PAGAMENTO NF 12345                      00000000000000000000000\n0010001300002B000100052998224725RUA DO FORNECEDOR             00000000000000000000000000000000000SAO PAULO           00000000SP00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n001000150000000000000040000000000001500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n001999990000000000000010000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
   '756': '75600000000000000211222333000181CONV123             01234000000001234560EMPRESA EXEMPLO LTDA          SICOOB                        000000000011507202612000000000008700000000000000000000000000000000000000000000000000000000000000000000000000\n75600011C20410450211222333000181CONV123             01234000000001234560EMPRESA EXEMPLO LTDA          PAGAMENTO FORNECEDORES                  RUA EXEMPLO                   00000000000000000000SAO PAULO           00000000SP000000000000000000\n7560001300001A00001834101234000000009876500FORNECEDOR EXEMPLO SA         NF00012345          16072026BRL0000000000000000000000001500000000000000000000000000000000000000000000000PAGAMENTO NF 12345                      00000000000000000000000\n7560001300002B   100052998224725RUA DO FORNECEDOR                  00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n756000150000000000000040000000000001500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\n756999990000000000000010000060000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000',
@@ -3931,7 +4091,9 @@ function loadSample(code){
 function parseFromTextarea(){
   const txt=document.getElementById('input').value;
   const lines=txt.split(/\r?\n/).filter(l=>l.replace(/\s/g,'')!=='');
-  if(!lines.length){ showErr('Nenhuma linha encontrada. Cole o conteúdo do arquivo .REM.'); return; }
+  // sem conteúdo: limpa o resultado anterior antes de avisar, senão o resumo
+  // e o "nenhum problema encontrado" do arquivo antigo continuam na tela
+  if(!lines.length){ clearAll(); showErr('Nenhuma linha encontrada. Cole o conteúdo do arquivo .REM.'); return; }
   clearErr(); const bad=lines.filter(l=>l.length!==240).length;
   if(bad) showErr(bad+' linha(s) com tamanho diferente de 240 bytes — exibindo mesmo assim (campos podem aparecer deslocados).');
   document.getElementById('fileLabel').innerHTML='arquivo: <b>colado manualmente</b>';
@@ -4289,7 +4451,6 @@ function buildEditor(){
   document.getElementById('edMsg').textContent='';
   const search=document.getElementById('edSearch'); if(search) search.value='';
   if(!DATA.length){ body.innerHTML='<p class="ed-note">Nenhum arquivo carregado. Analise um arquivo .REM antes de editar.</p>'; return; }
-  const many=DATA.length>25;
   body.innerHTML=DATA.map(r=>{
     const lay=LAYOUTS[r.key]||refLayout(r.key);
     const badge=recBadge(r.key);
@@ -4312,7 +4473,7 @@ function buildEditor(){
       inner=`<div class="ed-raw"><textarea class="ed-rawline" spellcheck="false" maxlength="240">${esc(r.line)}</textarea>
         <span class="cc">240 colunas — segmento sem leiaute; edite a linha diretamente</span></div>`;
     }
-    return `<div class="ed-rec${many?' collapsed':''}" data-idx="${r.idx}" data-search="${escA(searchTxt)}">
+    return `<div class="ed-rec collapsed" data-idx="${r.idx}" data-search="${escA(searchTxt)}">
       <div class="ed-rec-head" onclick="edToggleRec(this)">
         <span class="badge ${lay?lay.badge:''}">${badge}</span>
         <span class="t">${esc(title)}</span>
