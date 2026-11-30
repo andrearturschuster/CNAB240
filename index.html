@@ -331,6 +331,19 @@
   .rf-chip.active.rejeitado{box-shadow:0 0 0 2px #c0392b inset;background:#f6d2cc;color:#c0392b}
   .rf-chip.active.info{box-shadow:0 0 0 2px var(--muted) inset;background:#e2e6e3;color:var(--muted)}
   .rf-chip[data-disabled="1"]{opacity:.45;cursor:default;pointer-events:none}
+  .grp-lote{position:relative;margin:0 0 18px;padding:10px 0 2px 16px;border-left:3px solid var(--green);border-radius:4px}
+  .grp-tit{position:relative;margin:0 0 14px 6px;padding:2px 0 0 18px;border-left:2px dashed var(--line)}
+  .grp-lbl{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+  .grp-lote>.grp-lbl{color:var(--green-dk)}
+  .grp-tit .rec{margin-bottom:0;border-radius:0}
+  .grp-tit .rec+.rec{border-top:0}
+  .grp-tit .rec:first-child{border-radius:12px 12px 0 0}
+  .grp-tit .rec:last-child{border-radius:0 0 12px 12px}
+  .grp-tit .rec:only-child{border-radius:12px}
+  .grp-tit .rec:not(:first-child) .rec-head{padding-left:34px;position:relative}
+  .grp-tit .rec:not(:first-child) .rec-head::before{content:"↳";position:absolute;left:14px;color:var(--muted)}
+  .grp-tit:not(:has(.rec:not(.rec-hidden):not(.rec-nomatch)))
+  ,.grp-lote:not(:has(.grp-tit .rec:not(.rec-hidden):not(.rec-nomatch))):has(.grp-tit){display:none}
   .rec.rec-hidden{display:none}
   .rec.rec-nomatch{display:none}
   /* barra de busca da tela de inspeção */
@@ -760,7 +773,7 @@ const D_SICREDI = {
   inscrz:{'0':'Sem Sacador','1':'CPF','2':'CNPJ'},
   remret:{'1':'Remessa','2':'Retorno'},
   oper:{'C':'Crédito (lançamento)'},
-  tiposvc:{'03':'Boleto Eletrônico / PIX QR Code','20':'Pagamento Fornecedor','22':'Pagamento de Contas, Tributos e Impostos','01':'Boletos (retorno)'},
+  tiposvc:{'03':'Boleto Eletrônico / PIX QR Code','20':'Pagamento Fornecedor','30':'Pagamento de Salário (Folha)','22':'Pagamento de Contas, Tributos e Impostos','01':'Boletos (retorno)'},
   forma:{'01':'Crédito em Conta-Corrente','10':'Ordem de Pagamento – OP','11':'Contas/Tributos com Código de Barras','16':'Tributo DARF Normal','17':'Tributo GPS','18':'Tributo DARF Simples','20':'Pagamento Fornecedor','22':'Contas/Tributos','30':'Liquidação Títulos do Próprio Banco','31':'Pagamento Títulos de Outros Bancos','41':'TED – Transferência','45':'PIX – Transferência','47':'PIX QR Code'},
   mov:{'0':'Inclusão','9':'Exclusão'},
   instr:{'00':'Inclusão do registro','99':'Exclusão do registro'},
@@ -774,6 +787,33 @@ const D_SICREDI = {
   tribContrib:{'01':'CNPJ','02':'CPF','03':'NIT/PIS/PASEP','04':'CEI','06':'NB','07':'Nº Título','08':'DEBCAD','09':'Referência'},
   // Tipo de Conta (Nota G024 — PIX Dados Bancários)
   tipoConta:{'01':'Conta Corrente','02':'Conta Pagamentos','03':'Conta Poupança'},
+  ocorrFolha:{
+    '00':'Pagamento efetivado — crédito pago ao funcionário','01':'Insuficiência de fundos — débito não efetuado',
+    '02':'Pagamento cancelado','03':'Débito autorizado pela agência — efetuado',
+    'AA':'Controle inválido (arquivo duplicado ou banco/lote/registro inválidos)','AB':'Tipo de operação inválido (header de lote, coluna 9 = "C")',
+    'AC':'Tipo de serviço inválido (header de lote, 10-11)','AD':'Forma de lançamento inválida',
+    'AE':'Tipo/número de inscrição inválido (posições 18-32 dos headers)','AF':'Código de convênio inválido (posições 33-52 dos headers)',
+    'AG':'Agência/conta corrente/DV inválido (segmento A, 21-42)','AH':'Nº sequencial do registro no lote inválido (9-13)',
+    'AI':'Código de segmento de detalhe inválido','AJ':'Tipo de movimento inválido (posição 15)',
+    'AK':'Código da câmara de compensação inválido (segmento A, 18-20)','AL':'Código do banco favorecido inválido (segmento A, 21-23)',
+    'AM':'Agência do favorecido inválida (segmento A, 24-29)','AN':'Conta corrente/DV do favorecido inválido, encerrada ou bloqueada (segmento A, 30-42)',
+    'AO':'Nome do favorecido não informado','AP':'Data de lançamento inválida ou fora do prazo/horário limite',
+    'AQ':'Tipo/quantidade da moeda inválido','AR':'Valor do lançamento inválido (segmento A, 120-134 e 163-177)',
+    'AS':'Aviso ao favorecido — identificação inválida (A 230 / B 226)','AT':'Tipo/número de inscrição do favorecido inválido (segmento B, 18-32)',
+    'AU':'Logradouro do favorecido não informado','AV':'Nº do local do favorecido não informado',
+    'AW':'Cidade do favorecido não informada','AX':'CEP/complemento do favorecido inválido',
+    'AY':'Sigla do estado do favorecido inválida','AZ':'Código/nome do banco depositário inválido',
+    'BB':'Seu número inválido — compromisso em duplicidade','BD':'Inclusão efetuada com sucesso (pagamento agendado)',
+    'BE':'Alteração efetuada com sucesso','BF':'Exclusão efetuada com sucesso',
+    'BG':'Agência/conta impedida legalmente ou bloqueada','HA':'Lote não aceito (duplicado ou registro/segmento incorreto)',
+    'HB':'Inscrição da empresa inválida para o contrato','HC':'Convênio com a empresa inexistente/inválido para o contrato',
+    'HD':'Agência/conta corrente da empresa inexistente/inválida para o contrato','HE':'Tipo de serviço inválido para o contrato',
+    'HF':'Conta corrente da empresa com saldo insuficiente','HG':'Lote de serviço fora de sequência',
+    'HH':'Lote de serviço inválido','HI':'Arquivo não aceito','HJ':'Tipo de registro inválido (posição 8)',
+    'HK':'Código remessa/retorno inválido (header de arquivo, 143)','HL':'Versão de leiaute inválida',
+    'H1':'Arquivo sem trailer','H4':'Retorno de crédito não pago — estorno por dados do favorecido incorretos',
+    'TA':'Lote não aceito — totais do lote/arquivo com diferença'
+  },
   // Nota G099 — Código das ocorrências para retorno (pos 231-240, até 5 códigos de 2 dígitos)
   ocorr:{
     '00':'Crédito ou débito efetivado — pagamento confirmado','01':'Insuficiência de fundos — débito não efetuado',
@@ -1199,6 +1239,30 @@ const LAYOUTS_SICREDI = {
     F('Valor da Mora',181,195,'9(013)V2',{dec:1}),F('Valor da Multa',196,210,'9(013)V2',{dec:1}),
     F('Código/Documento do Favorecido',211,225,'X(015)'),F('Aviso ao Favorecido',226,226,'X(001)'),
     F('Uso Exclusivo SIAPE',227,232,'X(006)',{filler:1}),F('Emissão de Aviso (Filler)',233,240,'X(008)',{filler:1})]},
+
+  'AF':{title:'Segmento A — Folha de Pagamento',badge:'',fields:[
+    F('Código do Banco',1,3,'9(003)'),F('Lote de Serviço',4,7,'9(004)'),F('Tipo de Registro',8,8,'9(001)'),
+    F('Nº Seq. do Registro no Lote',9,13,'9(005)'),F('Código do Segmento',14,14,'X(001)'),F('Tipo de Movimento',15,15,'9(001)',{d:'mov'}),
+    F('Código de Instrução',16,17,'9(002)',{d:'instr'}),F('Câmara de Compensação',18,20,'9(003)',{d:'camara'}),F('Banco Favorecido',21,23,'9(003)'),
+    F('Agência Favorecido',24,28,'9(005)'),F('DV Agência',29,29,'X(001)'),F('Conta do Favorecido',30,41,'9(012)'),
+    F('DV Conta',42,42,'X(001)'),F('DV Agência/Conta',43,43,'X(001)',{filler:1}),F('Nome do Favorecido',44,73,'X(030)'),
+    F('Nº Documento Cliente',74,93,'X(020)'),F('Data do Pagamento',94,101,'9(008)',{date:1}),F('Tipo da Moeda',102,104,'X(003)'),
+    F('Quantidade de Moeda',105,119,'9(015)'),F('Valor do Pagamento',120,134,'9(015)',{dec:1}),F('Nº Documento Banco',135,154,'X(020)',{filler:1}),
+    F('Data Real do Pagamento',155,162,'9(008)'),F('Valor Real do Pagamento',163,177,'9(015)',{dec:1}),F('Informação 2 – Mensagem',178,217,'X(040)'),
+    F('Filler',218,219,'X(002)',{filler:1}),F('Finalidade da TED',220,224,'X(005)',{filler:1}),F('Cód. Finalidade Complementar',225,226,'X(002)',{filler:1}),
+    F('Filler',227,229,'X(003)',{filler:1}),F('Aviso ao Favorecido',230,230,'X(001)',{filler:1}),F('Ocorrências p/ Retorno',231,240,'X(010)',{filler:1})]},
+
+  'BF':{title:'Segmento B — Folha de Pagamento',badge:'',fields:[
+    F('Código do Banco',1,3,'9(003)'),F('Lote de Serviço',4,7,'9(004)'),F('Tipo de Registro',8,8,'9(001)'),
+    F('Nº Seq. do Registro no Lote',9,13,'9(005)'),F('Código do Segmento',14,14,'X(001)'),F('Filler',15,17,'X(003)',{filler:1}),
+    F('Tipo de Inscrição Favorecido',18,18,'9(001)',{d:'inscr'}),F('CPF do Funcionário',19,32,'9(014)',{doc:1}),
+    F('Logradouro do Favorecido',33,62,'X(030)'),F('Número do Local',63,67,'9(005)'),F('Complemento',68,82,'X(015)'),
+    F('Bairro',83,97,'X(015)'),F('Cidade',98,117,'X(020)'),F('CEP',118,125,'9(008)'),F('Estado',126,127,'X(002)'),
+    F('Data de Vencimento',128,135,'9(008)'),F('Valor do Documento',136,150,'9(013)V2',{dec:1}),
+    F('Valor do Abatimento',151,165,'9(013)V2',{dec:1}),F('Valor do Desconto',166,180,'9(013)V2',{dec:1}),
+    F('Valor da Mora',181,195,'9(013)V2',{dec:1}),F('Valor da Multa',196,210,'9(013)V2',{dec:1}),
+    F('Código/Documento do Favorecido',211,225,'9(015)'),F('Aviso ao Favorecido',226,226,'X(001)'),
+    F('Uso Exclusivo SIAPE',227,232,'9(006)'),F('Código ISPB',233,240,'9(008)')]},
 
   // ---- Segmento B — PIX Transferência, chaves 01/02/03/04 (pág. 12, 2ª tabela) ----
   'BPIX':{title:'Segmento B — PIX Transferência',badge:'',fields:[
@@ -1816,7 +1880,9 @@ function recordKeySicredi(line,ctx){
   if(t==='0'||t==='1'||t==='5'||t==='9') return t;
   if(t==='3'){
     const seg = line.charAt(13);
-    if(seg==='A') return 'A';
+    const folha = ctx && ctx.svc==='30';
+    if(seg==='A') return folha ? 'AF' : 'A';
+    if(seg==='B' && folha) return 'BF';
     if(seg==='B'){
       if(forma!=='45') return 'B';
       return slice(line,15,16)==='05' ? 'BPIX05' : 'BPIX';  // chave 05 = dados bancários (Nota G024)
@@ -1890,7 +1956,7 @@ function fmtDoc(d){
   if(n.length<=11){const c=n.padStart(11,'0'); return c.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');}
   const c=n.padStart(14,'0'); return c.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');
 }
-function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 
 /* ---------- validadores ---------- */
 function valCPF(c){c=(c||'').replace(/\D/g,'');c=c.slice(-11).padStart(11,'0');if(/^(\d)\1+$/.test(c))return false;
@@ -1918,7 +1984,7 @@ function barcode48DV(cb){
   }else if(ref==='8'||ref==='9'){ // módulo 11
     let s=0,p=2;
     for(let i=base.length-1;i>=0;i--){s+=parseInt(base[i])*p;p=p<9?p+1:2;}
-    let r=s%11,d=11-r;if(d===0||d===1||d===10||d===11)d=1; return String(d)===dv;
+    let r=s%11,d=(r===0||r===1)?0:(r===10?1:11-r); return String(d)===dv;
   }
   return false;
 }
@@ -2019,7 +2085,7 @@ function structuralSicredi(D,iss,h){
       const esperado=String(nLotes).padStart(4,'0');
       if(num!==esperado) addF(i,4,7,'error','Lote de Serviço deve começar em "0001" e crescer de 1 em 1 — esperado "'+esperado+'" (Nota G007, ocorrência HH).');
       if(nLotes===71) rec(i,'error','Arquivo com mais de 70 lotes — o Sicredi aceita no máximo 70 por arquivo (item 4.3).');
-      lote={iH:i,num,seq:0,movs:0,forma:slice(L,12,13)};
+      lote={iH:i,num,seq:0,movs:0,forma:slice(L,12,13),svc:slice(L,10,11)};
       return;
     }
     if(r.key==='5'){
@@ -2040,7 +2106,7 @@ function structuralSicredi(D,iss,h){
       if(seqLido!==seqEsp) addF(i,9,13,'error','Nº sequencial do registro no lote deve ser "'+seqEsp+'" — cada lote começa em "00001" e cresce de 1 em 1 (Nota G012, ocorrência AH).');
 
       // segmentos obrigatórios em par (itens 4.3/4.4; ocorrências AO e YB)
-      const par=SICREDI_PARES[lote.forma];
+      const par=lote.svc==='30' ? {seg:'AF',comp:['BF'],rotulo:'B'} : SICREDI_PARES[lote.forma];
       if(par && r.key===par.seg){
         const prox=D[i+1];
         if(!prox || !par.comp.includes(prox.key) || slice(prox.line,4,7)!==lote.num)
@@ -2051,24 +2117,66 @@ function structuralSicredi(D,iss,h){
   fecha(false);
 }
 
+const FOLHA_CACHE={d:null,len:-1,v:false};
+function sicrediFolha(D){
+  if(FOLHA_CACHE.d===D && FOLHA_CACHE.len===D.length) return FOLHA_CACHE.v;
+  const svcs=D.filter(r=>r.key==='1').map(r=>slice(r.line,10,11));
+  const v=svcs.length>0 && svcs.every(s=>s==='30');
+  FOLHA_CACHE.d=D; FOLHA_CACHE.len=D.length; FOLHA_CACHE.v=v;
+  return v;
+}
 function rulesSicredi(D,iss,h){
   const {addF,checkDoc}=h;
+  const lotesSvc=D.filter(r=>r.key==='1').map(r=>slice(r.line,10,11));
+  const folha=sicrediFolha(D), misturado=!folha && lotesSvc.includes('30');
+  const zeros=(i,L,de,ate,nome)=>{ if(!/^0+$/.test(slice(L,de,ate))) addF(i,de,ate,'error',nome+': preencher com zeros na folha de pagamento.'); };
+  const brancos=(i,L,de,ate,nome)=>{ if(slice(L,de,ate).trim()!=='') addF(i,de,ate,'error',nome+': deixar em branco na folha de pagamento.'); };
   D.forEach((r,i)=>{
     const L=r.line;
     if(r.key==='0'){
       const rr=slice(L,143,143);
       if(rr!=='1' && rr!=='2') addF(i,143,143,'error','Código Remessa/Retorno deve ser "1" (remessa) ou "2" (retorno).');
-      if(slice(L,164,166)!=='089') addF(i,164,166,'warn','Versão do layout: Sicredi recomenda "089" (informado "'+slice(L,164,166)+'").');
+      const verArq=folha?'082':'089';
+      if(slice(L,164,166)!==verArq) addF(i,164,166,'warn','Versão do layout: Sicredi '+(folha?'Folha de Pagamento':'Pagamento a Fornecedor')+' usa "'+verArq+'" (informado "'+slice(L,164,166)+'").');
+      if(folha && !['01600','06250'].includes(slice(L,167,171))) addF(i,167,171,'error','Densidade de gravação da folha deve ser "01600" ou "06250".');
+      if(misturado) addF(i,10,11,'error','Arquivo mistura lotes de folha (serviço 30) com outros serviços — o Sicredi exige arquivo só de folha (leiaute 082) ou só de fornecedor (089).');
       checkDoc(i,L,18,19,32);
     }
     if(r.key==='1'){
       if(slice(L,9,9)!=='C') addF(i,9,9,'error','Tipo da operação deve ser "C".');
       const svc=slice(L,10,11),forma=slice(L,12,13);
       if(!D_TS(svc)) addF(i,10,11,'error','Tipo de serviço inválido.');
-      if(!DM('forma',forma)) addF(i,12,13,'error','Forma de lançamento inválida.');
-      const ver=slice(L,14,16),exp=LOTE_VER[forma];
-      if(exp && ver!==exp) addF(i,14,16,'warn','Versão do lote: esperado "'+exp+'" para esta forma de lançamento (informado "'+ver+'").');
+      if(svc==='30'){
+        if(forma!=='01') addF(i,12,13,'error','Folha de pagamento (serviço 30) só aceita forma de lançamento "01" — crédito em conta.');
+        if(slice(L,14,16)!=='042') addF(i,14,16,'warn','Versão do lote da folha de pagamento: esperado "042" (informado "'+slice(L,14,16)+'").');
+        brancos(i,L,223,240,'Posições 223-240 do Header de Lote');
+      }else{
+        if(!DM('forma',forma)) addF(i,12,13,'error','Forma de lançamento inválida.');
+        const ver=slice(L,14,16),exp=LOTE_VER[forma];
+        if(exp && ver!==exp) addF(i,14,16,'warn','Versão do lote: esperado "'+exp+'" para esta forma de lançamento (informado "'+ver+'").');
+      }
       checkDoc(i,L,18,19,32);
+    }
+    if(r.key==='AF'){
+      if(slice(L,18,20)!=='000') addF(i,18,20,'error','Câmara de compensação da folha deve ser "000" (crédito em conta).');
+      if(slice(L,21,23)!=='748') addF(i,21,23,'error','Folha de pagamento só credita conta Sicredi — banco favorecido deve ser "748".');
+      if(slice(L,102,104)!=='BRL') addF(i,102,104,'error','Tipo da moeda deve ser "BRL".');
+      zeros(i,L,105,119,'Quantidade de moeda');
+      if(!/^\d{15}$/.test(slice(L,120,134)) || /^0+$/.test(slice(L,120,134))) addF(i,120,134,'error','Valor do pagamento é obrigatório.');
+      brancos(i,L,135,154,'Nº do documento banco');
+      if(slice(D[0].line,143,143)!=='2'){
+        zeros(i,L,155,162,'Data real do pagamento');
+        zeros(i,L,163,177,'Valor real do pagamento');
+      }
+      brancos(i,L,218,230,'Posições 218-230 (uso Sicredi, finalidade TED e aviso)');
+    }
+    if(r.key==='BF'){
+      if(slice(L,18,18)!=='1') addF(i,18,18,'error','Tipo de inscrição do favorecido deve ser "1" (CPF do funcionário).');
+      else checkDoc(i,L,18,19,32);
+      zeros(i,L,128,135,'Data de vencimento');
+      zeros(i,L,136,210,'Valores do documento, abatimento, desconto, mora e multa');
+      zeros(i,L,227,232,'Uso exclusivo SIAPE');
+      zeros(i,L,233,240,'Código ISPB');
     }
     if(r.key==='J52'){
       if(slice(L,18,19)!=='52') addF(i,18,19,'error','Identificação do registro deve ser "52".');
@@ -2151,7 +2259,7 @@ function rulesItau(D,iss,h){
       if(exp && ver!==exp) addF(i,14,16,'warn','Versão do lote: esperado "'+exp+'" para a forma "'+forma+'" (informado "'+ver+'").');
       // salário só pode TEF (forma 01)
       if(tip==='30' && !['01','06','60','05'].includes(forma))
-        addF(i,12,13,'warn','Tipo "30 Salários" deve usar crédito em conta (forma 01). Outras formas serão rejeitadas (ocorrência IM).');
+        addF(i,12,13,'warn','Tipo "30 Salários" deve usar crédito em conta (formas 01, 05, 06 ou 60). Outras formas serão rejeitadas (ocorrência IM).');
       const ti=slice(L,18,18); if(!DM('inscr',ti)) addF(i,18,18,'error','Tipo de inscrição da empresa inválido (1=CPF, 2=CNPJ).');
       checkDoc(i,L,18,19,32);
     }
@@ -2220,34 +2328,6 @@ function rulesItau(D,iss,h){
   crossCheckItau(D,iss,h);
 }
 
-/* conferência cruzada genérica (Sicredi) */
-function crossCheck(D,iss,h,cfg){
-  const {addF}=h;
-  let inLote=false,recsLote=0,sumLote=0;
-  D.forEach((r,i)=>{const L=r.line;
-    if(r.key==='1'){inLote=true;recsLote=1;sumLote=0;}
-    else if(r.key==='5'){
-      recsLote++;
-      const declared=parseInt(slice(L,18,23),10);
-      if(declared!==recsLote) addF(i,18,23,'error','Qtde de registros do lote: contei '+recsLote+', declarado '+declared+'.');
-      const ds=parseInt(slice(L,cfg.trailerSum[0],cfg.trailerSum[1]).replace(/\D/g,'')||'0',10);
-      if(ds!==sumLote) addF(i,cfg.trailerSum[0],cfg.trailerSum[1],'error','Somatória dos valores: somei '+fmtMoney(String(sumLote))+', declarado '+fmtMoney(String(ds))+'.');
-      inLote=false;
-    } else if(inLote && r.key!=='9'){
-      recsLote++;
-      if(r.key==='A') sumLote+=cfg.valA(L);
-      if(r.key==='J') sumLote+=cfg.valJ(L);
-      if(r.key==='O') sumLote+=cfg.valO(L);
-      if(r.key==='N') sumLote+=cfg.valN(L);
-    }
-  });
-  D.forEach((r,i)=>{if(r.key!=='9')return;const L=r.line;
-    const lotes=D.filter(x=>x.key==='1').length, dl=parseInt(slice(L,18,23),10);
-    if(dl!==lotes) addF(i,18,23,'error','Qtde de lotes: contei '+lotes+', declarado '+dl+'.');
-    const tot=D.length, dr=parseInt(slice(L,24,29),10);
-    if(dr!==tot) addF(i,24,29,'error','Qtde de registros do arquivo: contei '+tot+', declarado '+dr+'.');
-  });
-}
 
 /* conferência cruzada Itaú — trailers de lote/arquivo com variantes */
 function crossCheckItau(D,iss,h){
@@ -2586,7 +2666,9 @@ function ocorrenciasDe(r){
   const codes=[];
   for(let i=0;i<10;i+=2){ const c=raw.substr(i,2); if(c.trim()==='') break; codes.push(c); }
   if(!codes.length) return null;
-  const cfg=retornoCfg();
+  let cfg=retornoCfg();
+  if(cfg && activeBankCode==='748' && D.ocorrFolha && sicrediFolha(DATA))
+    cfg={ocorrDict:'ocorrFolha', pago:new Set(['00','03']), aceito:new Set(['BD','BE']), info:new Set(['02','BF'])};
   const dict = cfg ? D[cfg.ocorrDict] : null;
   return codes.map(c=>({code:c, desc:(dict&&dict[c])||'código não catalogado', status:ocorrStatus(c,cfg)}));
 }
@@ -2601,7 +2683,7 @@ function retornoIdent(r){
   const find=(re)=>lay.fields.find(f=>re.test(f.name));
   const val=(f)=> f ? slice(r.line,f.de,f.ate) : '';
   const fDoc  = find(/documento\s*cliente|seu\s*n[úu]mero/i);
-  const fNome = find(/nome do favorecido|nome do benefici|nome do contribuinte|concession/i);
+  const fNome = find(/nome do favorecido|nome do benefici|nome do contribuinte|nome do cedente|concession/i);
   const fData = find(/^data do pagamento/i);
   const vf = bank.valueField && bank.valueField(r);   // posição do valor do pagamento
   const doc = val(fDoc).trim();
@@ -3196,12 +3278,12 @@ const BANKS = {
     headerLoteKeys:['1'],
     trailerLoteKeys:['5'],
     versionField:[164,166],   // versão do layout no Header de Arquivo
-    versionExpected:'089',
+    versionExpected: D => sicrediFolha(D) ? '082' : '089',
     recordKey: recordKeySicredi,
     rules: rulesSicredi,
     retorno:{ remRetField:[143,143], ocorrField:[231,240], ocorrDict:'ocorr' },
     valueField: r => {
-      if(r.key==='A') return [120,134];
+      if(r.key==='A'||r.key==='AF') return [120,134];
       if(r.key==='J'||r.key==='JPIX') return [153,167];
       if(r.key==='O') return [108,122];
       if(['N','N1','N2','N3'].includes(r.key)) return [96,110];
@@ -3213,6 +3295,7 @@ const BANKS = {
     nome:'Itaú', logo:'I', sub:'Itaú · SISPAG CNAB v085',
     D:D_ITAU, LAYOUTS:LAYOUTS_ITAU, LOTE_VER:LOTE_VER_ITAU,
     headerLoteKeys:['1','1B','1T'],
+    trailerLoteKeys:['5','5O','5T'],
     versionField:[15,17],     // versão do layout no Header de Arquivo
     versionExpected:'080',
     recordKey: recordKeyItau,
@@ -3288,6 +3371,7 @@ const BANKS = {
     versionField:[164,166], versionExpected:'',
     recordKey: recordKeyFebraban,
     rules: rulesFebraban,
+    retorno:{ remRetField:[143,143], ocorrField:[231,240], ocorrDict:'ocorr' },
     genericAnyBank:true,            // não força um código de banco específico
     valueField: r => {
       if(r.key==='A') return [120,134];
@@ -3378,7 +3462,8 @@ function render(lines){
   {
     let herda=null;
     DATA.forEach(r=>{
-      if(['0','1','5','9'].includes(r.key)){ herda=null; return; }
+      const bkR=BANKS[activeBankCode]||BANKS[DEFAULT_BANK];
+      if(r.key==='0'||r.key==='9'||isHeaderLote(bkR,r.key)||(bkR.trailerLoteKeys||['5']).includes(r.key)){ herda=null; return; }
       const id=retornoIdent(r);
       if(id){ herda=id; RECIDENT[r.idx]=id; }
       else if(herda) RECIDENT[r.idx]=herda;
@@ -3387,7 +3472,30 @@ function render(lines){
 
   renderSummary();
   const root=document.getElementById('records');
-  root.innerHTML = DATA.map(renderRecord).join('');
+  {
+    const bkG=BANKS[activeBankCode]||BANKS[DEFAULT_BANK];
+    const isTLg=k=>(bkG.trailerLoteKeys||['5']).includes(k);
+    let html='', inLote=false, inTit=false, nLote=0, nTit=0;
+    const fechaTit=()=>{ if(inTit){ html+='</div></div>'; inTit=false; } };
+    const fechaLote=()=>{ fechaTit(); if(inLote){ html+='</div></div>'; inLote=false; } };
+    DATA.forEach(r=>{
+      if(r.key==='0'||r.key==='9'){ fechaLote(); html+=renderRecord(r); return; }
+      if(isHeaderLote(bkG,r.key)){
+        fechaLote(); nLote++; nTit=0; inLote=true;
+        html+=`<div class="grp-lote"><div class="grp-lbl">Lote ${nLote}</div><div class="grp-body">`+renderRecord(r);
+        return;
+      }
+      if(isTLg(r.key)){ fechaTit(); html+=renderRecord(r); fechaLote(); return; }
+      const inicia=!!(bkG.valueField&&bkG.valueField(r));
+      if(inicia||!inTit){
+        fechaTit(); nTit++; inTit=true;
+        html+=`<div class="grp-tit"><div class="grp-lbl">Título ${nTit}</div><div class="grp-body">`;
+      }
+      html+=renderRecord(r);
+    });
+    fechaLote();
+    root.innerHTML = html;
+  }
   renderRetFilter();
   applyRetFilter();
   const rsb=document.getElementById('recSearchBar');
@@ -3409,7 +3517,7 @@ function renderSummary(){
   const allLen = DATA.every(r=>r.len===240);
   // versão do layout lida do Header de Arquivo
   const ver = bankFileVersion(bank, DATA);
-  const verExp = bank.versionExpected;
+  const verExp = typeof bank.versionExpected==='function' ? bank.versionExpected(DATA) : bank.versionExpected;
   const verOk = !verExp || !ver || ver===verExp;
   const verTxt = ver ? (ver + (verExp && ver!==verExp ? ' (esperado '+verExp+')' : '')) : '—';
   document.getElementById('summary').innerHTML=`
@@ -3456,7 +3564,7 @@ function interp(line,f){
 }
 function recBadge(key){
   const map={'1B':'Header Lote','1T':'Header Lote','5O':'Trailer Lote','5T':'Trailer Lote',
-    'ANF':'Seg A','BPIX':'Seg B','BPIX05':'Seg B','BT':'Seg B','JPIX':'Seg J','J52':'J-52','J52PIX':'J-52 PIX','FSEG':'Seg F',
+    'ANF':'Seg A','AF':'Seg A','BF':'Seg B','BPIX':'Seg B','BPIX05':'Seg B','BT':'Seg B','JPIX':'Seg J','J52':'J-52','J52PIX':'J-52 PIX','FSEG':'Seg F',
     'N1':'Seg N','N2':'Seg N','N3':'Seg N','N4':'Seg N','N5':'Seg N','N6':'Seg N','N7':'Seg N','N8':'Seg N'};
   if(map[key]) return map[key];
   if('01359'.includes(key) && key.length===1) return 'Tipo '+key;
@@ -3473,47 +3581,14 @@ function renderRecord(r){
               : (ref ? ref.title+' — referência FEBRABAN' : 'Segmento fora do manual ('+r.key+')');
   const badge = recBadge(r.key);
   const bclass = lay?lay.badge:'';
-  const ruler = buildRuler(240);
   const recIss = ISSUES[r.idx] || {fields:{},rec:[]};
-  const rows = lay ? lay.fields.map((f,fi)=>{
-    const raw=slice(r.line,f.de,f.ate);
-    const isNum=f.f.startsWith('9');
-    const ip=interp(r.line,f);
-    const showRaw = raw.replace(/ /g,'·');
-    const empty = raw.trim()==='';
-    const fi2=recIss.fields[f.de+'-'+f.ate];
-    const fcls=fi2?(fi2.sev==='error'?'fld-error':'fld-warn'):'';
-    const vmsg=fi2?`<span class="vmsg ${fi2.sev}">${fi2.sev==='error'?'✕':'⚠'} ${esc(fi2.msg)}</span>`:'';
-    return `<tr class="${f.filler?'filler ':''}${fcls}" data-rec="${r.idx}" data-de="${f.de}" data-ate="${f.ate}" onclick="highlight(this)">
-      <td>${esc(f.name)}</td>
-      <td class="pos mono">${String(f.de).padStart(3,'0')}–${String(f.ate).padStart(3,'0')}</td>
-      <td class="fmt"><span class="tag ${isNum?'n':'x'}">${esc(f.f)}</span></td>
-      <td class="val"><span class="raw-v mono ${empty?'empty':''}">${empty?'(branco)':esc(showRaw)}</span>${ip?`<span class="interp">${esc(ip.txt)}</span>`:''}${vmsg}${empty?'':`<button class="cp" data-raw="${esc(raw)}" onclick="event.stopPropagation();copyField(this)" title="Copiar conteúdo do campo">⧉</button>`}</td>
-    </tr>`;
-  }).join('') : `<tr><td colspan="4" style="color:var(--muted)">Sem leiaute de referência para este segmento — exibindo apenas a linha bruta acima.</td></tr>`;
-
   const nErr=Object.values(recIss.fields).filter(x=>x.sev==='error').length+recIss.rec.filter(x=>x.sev==='error').length;
   const nWarn=Object.values(recIss.fields).filter(x=>x.sev==='warn').length+recIss.rec.filter(x=>x.sev==='warn').length;
   const flag = nErr?`<span class="rec-flag e">${nErr} erro${nErr>1?'s':''}</span>`
     : nWarn?`<span class="rec-flag w">${nWarn} atenção</span>`:'';
   const extFlag = inManual ? '' : `<span class="rec-ext" title="Segmento não consta no manual do ${esc(bankName)}">fora do manual</span>`;
-  const extNote = inManual ? '' : `<div class="rec-note">ℹ <b>Segmento fora do manual do ${esc(bankName)}.</b> `
-    + (ref ? `Exibido pelo leiaute genérico FEBRABAN apenas como referência` : `Não há leiaute de referência disponível`)
-    + ` e <b>não foi validado</b> pelas regras específicas do ${esc(bankName)}.</div>`;
-  const recMsgs = recIss.rec.map(x=>`<div class="vmsg ${x.sev}" style="padding:0 16px 8px">${x.sev==='error'?'✕':'⚠'} ${esc(x.msg)}</div>`).join('');
-
-  // bloco de ocorrências do retorno do banco
-  let retBlock='';
-  if(IS_RETORNO){
-    const oc=ocorrenciasDe(r);
-    if(oc){
-      const items=oc.map(o=>`<div class="oc-item"><span class="oc-badge ${o.status}">${OCORR_ROTULO[o.status]}</span><span class="oc-code mono">${esc(o.code)}</span><span class="oc-desc">${esc(o.desc)}</span></div>`).join('');
-      const stTop=oc[0].status;
-      retBlock=`<div class="ret-note ${stTop}"><div class="ret-h">Retorno do banco</div>${items}</div>`;
-    }
-  }
-
-  const extFlagRet = (IS_RETORNO && retBlock) ? `<span class="rec-ext oc-${(ocorrenciasDe(r)||[{status:'info'}])[0].status}">${OCORR_ROTULO[(ocorrenciasDe(r)||[{status:'info'}])[0].status]}</span>` : '';
+  const ocR = IS_RETORNO ? ocorrenciasDe(r) : null;
+  const extFlagRet = ocR ? `<span class="rec-ext oc-${ocR[0].status}">${OCORR_ROTULO[ocR[0].status]}</span>` : '';
 
   // identificação do lançamento no cabeçalho (favorecido e valor, em remessa e retorno)
   let docChip='', subLine='';
@@ -3545,22 +3620,62 @@ function renderRecord(r){
       <span class="chev">▾</span>
       ${subLine}
     </div>
-    <div class="rec-body">
-      ${extNote}
-      ${retBlock}
-      ${recMsgs}
+    <div class="rec-body" data-lazy="1"></div>
+  </div>`;
+}
+function recBodyHTML(r){
+  const bankName = BANKS[activeBankCode] ? BANKS[activeBankCode].nome : ('banco '+activeBankCode);
+  const inManual = r.inManual;
+  const ref = inManual ? null : refLayout(r.key);
+  const lay = LAYOUTS[r.key] || ref;
+  const recIss = ISSUES[r.idx] || {fields:{},rec:[]};
+  const rows = lay ? lay.fields.map(f=>{
+    const raw=slice(r.line,f.de,f.ate);
+    const isNum=f.f.startsWith('9');
+    const ip=interp(r.line,f);
+    const showRaw = raw.replace(/ /g,'·');
+    const empty = raw.trim()==='';
+    const fi2=recIss.fields[f.de+'-'+f.ate];
+    const fcls=fi2?(fi2.sev==='error'?'fld-error':'fld-warn'):'';
+    const vmsg=fi2?`<span class="vmsg ${fi2.sev}">${fi2.sev==='error'?'✕':'⚠'} ${esc(fi2.msg)}</span>`:'';
+    return `<tr class="${f.filler?'filler ':''}${fcls}" data-rec="${r.idx}" data-de="${f.de}" data-ate="${f.ate}" onclick="highlight(this)">
+      <td>${esc(f.name)}</td>
+      <td class="pos mono">${String(f.de).padStart(3,'0')}–${String(f.ate).padStart(3,'0')}</td>
+      <td class="fmt"><span class="tag ${isNum?'n':'x'}">${esc(f.f)}</span></td>
+      <td class="val"><span class="raw-v mono ${empty?'empty':''}">${empty?'(branco)':esc(showRaw)}</span>${ip?`<span class="interp">${esc(ip.txt)}</span>`:''}${vmsg}${empty?'':`<button class="cp" data-raw="${esc(raw)}" onclick="event.stopPropagation();copyField(this)" title="Copiar conteúdo do campo">⧉</button>`}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="4" style="color:var(--muted)">Sem leiaute de referência para este segmento — exibindo apenas a linha bruta acima.</td></tr>`;
+  const extNote = inManual ? '' : `<div class="rec-note">ℹ <b>Segmento fora do manual do ${esc(bankName)}.</b> `
+    + (ref ? `Exibido pelo leiaute genérico FEBRABAN apenas como referência` : `Não há leiaute de referência disponível`)
+    + ` e <b>não foi validado</b> pelas regras específicas do ${esc(bankName)}.</div>`;
+  const recMsgs = recIss.rec.map(x=>`<div class="vmsg ${x.sev}" style="padding:0 16px 8px">${x.sev==='error'?'✕':'⚠'} ${esc(x.msg)}</div>`).join('');
+  let retBlock='';
+  if(IS_RETORNO){
+    const oc=ocorrenciasDe(r);
+    if(oc){
+      const items=oc.map(o=>`<div class="oc-item"><span class="oc-badge ${o.status}">${OCORR_ROTULO[o.status]}</span><span class="oc-code mono">${esc(o.code)}</span><span class="oc-desc">${esc(o.desc)}</span></div>`).join('');
+      retBlock=`<div class="ret-note ${oc[0].status}"><div class="ret-h">Retorno do banco</div>${items}</div>`;
+    }
+  }
+  return `${extNote}${retBlock}${recMsgs}
       <div class="rawtools"><button class="cp-raw" onclick="copyLine(${r.idx},this)" title="Copiar a linha completa (240 colunas)">⧉ copiar linha</button></div>
       <div class="rawbox">
-        <div class="ruler mono">${ruler}</div>
+        <div class="ruler mono">${buildRuler(240)}</div>
         <div class="raw mono" id="raw${r.idx}">${esc(r.line)}</div>
       </div>
       <table><thead><tr><th>Campo</th><th>Posição</th><th>Formato</th><th>Conteúdo</th></tr></thead>
-      <tbody>${rows}</tbody></table>
-    </div>
-  </div>`;
+      <tbody>${rows}</tbody></table>`;
 }
+function ensureRecBody(card){
+  const body=card&&card.querySelector('.rec-body[data-lazy]');
+  if(!body) return;
+  const r=DATA[+card.id.slice(3)];
+  if(r){ body.innerHTML=recBodyHTML(r); body.removeAttribute('data-lazy'); }
+}
+window.addEventListener('beforeprint',()=>document.querySelectorAll('#records .rec').forEach(ensureRecBody));
 function toggle(i){
   const card=document.getElementById('rec'+i);
+  ensureRecBody(card);
   const collapsed=card.classList.toggle('collapsed');
   const head=card.querySelector('.rec-head');
   if(head) head.setAttribute('aria-expanded', collapsed?'false':'true');
@@ -3571,13 +3686,17 @@ function toggleAllRecs(){
   const cards=[...document.querySelectorAll('#records .rec')]
     .filter(c=>!c.classList.contains('rec-nomatch') && !c.classList.contains('rec-hidden'));
   if(!cards.length) return;
-  const abrir=cards.some(c=>c.classList.contains('collapsed'));
-  cards.forEach(c=>{
-    c.classList.toggle('collapsed', !abrir);
-    const head=c.querySelector('.rec-head');
-    if(head) head.setAttribute('aria-expanded', abrir?'true':'false');
-  });
   const btn=document.getElementById('btnToggleAll');
+  const abrir=btn ? btn.textContent.startsWith('Expandir') : cards.some(c=>c.classList.contains('collapsed'));
+  const LIM=300;
+  cards.forEach((c,n)=>{
+    const abre=abrir && n<LIM;
+    if(abre) ensureRecBody(c);
+    c.classList.toggle('collapsed', !abre);
+    const head=c.querySelector('.rec-head');
+    if(head) head.setAttribute('aria-expanded', abre?'true':'false');
+  });
+  if(abrir && cards.length>LIM) showToast('Abertos os primeiros '+LIM+' de '+cards.length+' registros — use a busca para filtrar.');
   if(btn) btn.textContent = abrir ? 'Recolher tudo' : 'Expandir tudo';
 }
 
@@ -3666,7 +3785,7 @@ function refreshValidationUI(){
   vc.innerHTML = parts.join(' · ');
 
   const li=it=>`<li onclick="focusIssue(${it.idx},${it.de||0},${it.ate||0})">
-    <span class="dot ${it._cls}"></span><span class="loc mono">${it.loc}</span><span>${esc(it.msg)}</span></li>`;
+    <span class="dot ${it._cls}"></span><span class="loc mono">${esc(it.loc)}</span><span>${esc(it.msg)}</span></li>`;
   const all=[...errs.map(x=>({...x,_cls:'e'})),...warns.map(x=>({...x,_cls:'w'}))];
   let html='';
   if(!all.length){
@@ -3700,7 +3819,7 @@ function renderRetornoPanel(vc,panel){
     rets.push({idx:r.idx, loc, msg:txt, st:oc[0].status});
   });
   const dotCls={pago:'ok',aceito:'i',info:'i',rejeitado:'w'};
-  const liR=it=>`<li onclick="focusIssue(${it.idx},231,240)"><span class="dot ${dotCls[it.st]}"></span><span class="loc mono">${it.loc}</span><span>${esc(it.msg)}</span></li>`;
+  const liR=it=>`<li onclick="focusIssue(${it.idx},231,240)"><span class="dot ${dotCls[it.st]}"></span><span class="loc mono">${esc(it.loc)}</span><span>${esc(it.msg)}</span></li>`;
   let html='';
   if(!cfg){
     html='<div class="ph info">Retorno</div><ul><li style="cursor:default"><span class="dot i"></span>Decodificação de ocorrências de retorno ainda não disponível para este banco.</li></ul>';
@@ -3813,6 +3932,7 @@ function clearRecSearch(){
 function focusIssue(rec,de,ate){
   if(!document.body.classList.contains('vmode')) toggleVMode();
   const card=document.getElementById('rec'+rec);
+  ensureRecBody(card);
   card.classList.remove('collapsed');
   if(de){
     const tr=card.querySelector('tbody tr[data-de="'+de+'"][data-ate="'+ate+'"]');
@@ -3854,7 +3974,7 @@ function pdfWrap(t,size,bold,maxW){
    Remessa: um registro por linha com contagem de erros/atenção e "fora do manual".
    Retorno: um registro por ocorrência com status, códigos e descrições;
    honra o filtro de status ativo (RET_FILTER). Delimitador ";" + BOM UTF-8 (Excel pt-BR). */
-function csvCell(v){ v=(v==null?'':String(v)); return /[";\n\r]/.test(v)?('"'+v.replace(/"/g,'""')+'"'):v; }
+function csvCell(v){ v=(v==null?'':String(v)); if(/^[=+\-@\t\r]/.test(v) && !/^-?[\d.,]+$/.test(v)) v="'"+v; return /[";\n\r]/.test(v)?('"'+v.replace(/"/g,'""')+'"'):v; }
 function csvRow(arr){ return arr.map(csvCell).join(';'); }
 function csvMoney(m){ return (m||'').replace(/^R\$\s*/,''); }   // "R$ 1.234,56" -> "1.234,56"
 function exportCSV(){
@@ -3909,7 +4029,7 @@ function generatePDF(){
   let soma=0; DATA.forEach(r=>{ soma += bankSumOf(bankP,r); });
   const allLen=DATA.every(r=>r.len===240);
   const verP=bankFileVersion(bankP,DATA);
-  const verExpP=bankP.versionExpected;
+  const verExpP=typeof bankP.versionExpected==='function' ? bankP.versionExpected(DATA) : bankP.versionExpected;
   const verTxtP = verP ? (verP + (verExpP && verP!==verExpP ? ' (esperado '+verExpP+')' : '')) : '—';
   const verOkP = !verExpP || !verP || verP===verExpP;
 
@@ -3939,7 +4059,7 @@ function generatePDF(){
 
   if(IS_RETORNO){
     let pago=0,aceito=0,rej=0,info=0,valorConf=0;
-    DATA.forEach(r=>{if(!(bank.valueField&&bank.valueField(r)))return;const st=statusPrincipal(r);if(!st)return;if(st==='pago'){pago++;valorConf+=bankSumOf(bank,r);}else if(st==='aceito')aceito++;else if(st==='info')info++;else rej++;});
+    DATA.forEach(r=>{if(!(bankP.valueField&&bankP.valueField(r)))return;const st=statusPrincipal(r);if(!st)return;if(st==='pago'){pago++;valorConf+=bankSumOf(bankP,r);}else if(st==='aceito')aceito++;else if(st==='info')info++;else rej++;});
     push('Tipo de arquivo: RETORNO (sem validação de campos — apenas status do banco)',{b:true,c:COL.gray});
     push('Efetivados: '+pago+'  |  Aceitos/agendados: '+aceito+'  |  Rejeitados: '+rej+'  |  Informativos: '+info,{c:rej?COL.amber:COL.green});
     push('Valor confirmado: '+fmtMoney(String(valorConf)),{c:COL.green,gap:16});
@@ -3995,7 +4115,7 @@ function generatePDF(){
       const ip=interp(r.line,f);
       let val=trimmed===''?'(branco)':trimmed;
       let line='['+String(f.de).padStart(3,'0')+'-'+String(f.ate).padStart(3,'0')+'] '+f.name+': '+val;
-      if(ip) line+='  → '+ip.txt;
+      if(ip) line+='  » '+ip.txt;
       const color=fi?(fi.sev==='error'?COL.red:COL.amber):(f.filler?COL.gray:COL.ink);
       push(line,{c:color,s:9,indent:6,gap:0.5});
       if(fi) push((fi.sev==='error'?'X ':'! ')+fi.msg,{c:fi.sev==='error'?COL.red:COL.amber,s:8,indent:20,gap:2});
@@ -4260,7 +4380,10 @@ function bcParseBoleto(cb, linhaOrig){
   rows.push(['Código de barras (44)', '<span class="mono">'+cb+'</span>']);
   rows.push(['Linha digitável (47)', '<span class="mono">'+bcBoletoBarrasToLinha(cb)+'</span>']);
   let aviso=null;
-  if(linhaOrig){ const rebuilt=bcBoletoLinhaToBarras(linhaOrig); if(rebuilt!==cb) aviso='A linha digitável informada não corresponde ao código de barras derivado — verifique a digitação.'; }
+  if(linhaOrig){
+    const ruins=[[0,9,1],[10,20,2],[21,31,3]].filter(([a,b])=>String(bcMod10(linhaOrig.slice(a,b)))!==linhaOrig[b]).map(x=>x[2]);
+    if(ruins.length) aviso='DV do campo '+ruins.join(', ')+' da linha digitável inválido — verifique a digitação.';
+  }
   return {titulo:'Boleto bancário', dvOk, rows, aviso};
 }
 
@@ -4285,7 +4408,11 @@ function bcParseArrec(cb, linhaOrig){
   rows.push(['Código de barras (44)', '<span class="mono">'+cb+'</span>']);
   rows.push(['Linha digitável (48)', '<span class="mono">'+bcArrecBarrasToLinha(cb)+'</span>']);
   let aviso=null;
-  if(linhaOrig){ const rebuilt=bcArrecLinhaToBarras(linhaOrig); if(rebuilt!==cb) aviso='A linha digitável informada não corresponde ao código de barras derivado — verifique a digitação.'; }
+  if(linhaOrig){
+    const m10=linhaOrig[2]==='6'||linhaOrig[2]==='7';
+    const ruins=[0,1,2,3].filter(k=>{const b=linhaOrig.slice(k*12,k*12+11);return String(m10?bcMod10(b):bcMod11Arrec(b))!==linhaOrig[k*12+11];}).map(k=>k+1);
+    if(ruins.length) aviso='DV do bloco '+ruins.join(', ')+' da linha digitável inválido — verifique a digitação.';
+  }
   return {titulo:'Convênio / Arrecadação', dvOk, rows, aviso};
 }
 
@@ -4589,7 +4716,9 @@ function applyEdits(){
 function downloadRem(){
   if(!DATA.length) return;
   const lines=assembleEditedLines();
-  const blob=new Blob([lines.join('\r\n')+'\r\n'],{type:'text/plain'});
+  const txt=lines.join('\r\n')+'\r\n', bytes=new Uint8Array(txt.length);
+  for(let i=0;i<txt.length;i++){ const c=txt.charCodeAt(i); bytes[i]=c<256?c:63; }
+  const blob=new Blob([bytes],{type:'text/plain;charset=iso-8859-1'});
   const url=URL.createObjectURL(blob), a=document.createElement('a');
   const base=(CURRENT_FILE||'arquivo').replace(/\.[^.]+$/,'');
   a.href=url; a.download=base+'.REM'; a.click(); URL.revokeObjectURL(url);

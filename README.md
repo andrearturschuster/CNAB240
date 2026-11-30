@@ -8,7 +8,7 @@ Ferramenta web para **inspecionar, validar e editar** arquivos CNAB 240 (remessa
 
 - **Detecção automática de banco** pelas posições 1–3 da primeira linha.
 - **Bancos com leiaute e validação próprios:**
-  - Sicredi (748) — Pagamento a Fornecedor
+  - Sicredi (748) — Pagamento a Fornecedor e Folha de Pagamento (serviço 30, leiaute 082)
   - Itaú (341) — SISPAG
   - Banco do Brasil (001)
   - Sicoob (756) — Importação CNAB 240 v2.11
