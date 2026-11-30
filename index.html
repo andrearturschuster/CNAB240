@@ -498,6 +498,30 @@
   [data-theme="dark"] .rec-flag.e{background:#2a1512;color:#f0a89f}
   [data-theme="dark"] .rec-flag.w{background:#241d10;color:var(--amber)}
   [data-theme="dark"] .loader.dragover::after{background:rgba(23,39,27,.92)}
+  [data-theme="dark"][data-tone="grafite"]{
+    --green:#4fb062; --green-dk:#8fd8a0; --green-soft:#2c3d33;
+    --ink:#eceff1; --muted:#b3bcc3; --line:#4a535c; --paper:#2f353b;
+    --num:#9cc2ff; --num-bg:#2f3d52; --alfa:#d2bbf0; --alfa-bg:#3b3350;
+    --filler:#98a2aa; --filler-bg:#353c43; --amber:#eab45c; --amber-bg:#4a3d28;
+    --hl:#5d5330; --hl-bd:#d8aa2c;
+  }
+  [data-tone="grafite"] header,[data-tone="grafite"] .drawer .d-head{background:#252a2f}
+  [data-tone="grafite"] .drawer,[data-tone="grafite"] .modal .card,[data-tone="grafite"] .summary,[data-tone="grafite"] .rec,
+  [data-tone="grafite"] .vpanel,[data-tone="grafite"] .empty,[data-tone="grafite"] textarea,[data-tone="grafite"] input,
+  [data-tone="grafite"] .bc-in{background:#3a4148}
+  [data-tone="grafite"] .rf-chip,[data-tone="grafite"] .rec-search-bar,[data-tone="grafite"] .b-ghost{background:#3f474f}
+  [data-tone="grafite"] .rec-search{background:transparent}
+  [data-tone="grafite"] .rec-doc,[data-tone="grafite"] td.val .raw-v,[data-tone="grafite"] .ret-note,
+  [data-tone="grafite"] .ret-note.info,[data-tone="grafite"] .oc-badge.info,[data-tone="grafite"] .rec-ext.oc-info{background:#454d56}
+  [data-tone="grafite"] .toggle .track{background:#58626c}
+  [data-tone="grafite"] .badge.t0,[data-tone="grafite"] .badge.t1,[data-tone="grafite"] .rec-ext,[data-tone="grafite"] .rec-note,
+  [data-tone="grafite"] .mode-bar.retorno,[data-tone="grafite"] .ret-note.aceito{background:#2f3d52}
+  [data-tone="grafite"] .badge.t5,[data-tone="grafite"] .badge.t9{background:#3b3350}
+  [data-tone="grafite"] .rec-flag.e,[data-tone="grafite"] .ret-note.rejeitado,[data-tone="grafite"] .oc-badge.rejeitado,
+  [data-tone="grafite"] .rec-ext.oc-rejeitado{background:#4a2c29}
+  [data-tone="grafite"] .oc-badge.pago,[data-tone="grafite"] .rec-ext.oc-pago{background:#2c4734}
+  [data-tone="grafite"] body.vmode tr.fld-error{background:#45302d}
+  [data-tone="grafite"] body.vmode tr.fld-warn{background:#463d2b}
   /* controles de tema */
   .theme-btn{width:38px;height:38px;border-radius:9px;background:rgba(255,255,255,.14);border:0;cursor:pointer;
     display:grid;place-items:center;flex:0 0 auto;padding:0;font-size:17px;line-height:1}
@@ -508,7 +532,7 @@
      expõe window.BANCOS_CATALOGO com TODOS os 285 ícones para uso futuro. O app funciona
      normalmente mesmo sem este arquivo (diretório e ícones essenciais já vêm embutidos). -->
 <script src="bancos-catalogo.js" defer onerror="/* catálogo opcional ausente — segue sem ele */"></script>
-<script>/* aplica o tema salvo antes de renderizar (evita flash) */try{var _m=localStorage.getItem('cnab-theme')||'system';var _d=_m==='dark'||(_m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',_d?'dark':'light');}catch(e){}</script>
+<script>/* aplica o tema salvo antes de renderizar (evita flash) */try{var _m=localStorage.getItem('cnab-theme')||'grafite';var _d=_m==='dark'||_m==='grafite'||(_m==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',_d?'dark':'light');if(_m==='grafite')document.documentElement.setAttribute('data-tone','grafite');}catch(e){document.documentElement.setAttribute('data-theme','dark');document.documentElement.setAttribute('data-tone','grafite');}</script>
 </head>
 <body>
 <header>
@@ -549,6 +573,7 @@
     <div class="d-group open" id="grpTheme">
       <button class="d-top" onclick="toggleGroup('grpTheme')"><span>🎨</span>Tema<span class="chev">›</span></button>
       <div class="d-sub">
+        <button class="theme-opt" data-mode="grafite" onclick="setTheme('grafite')"><span class="ic">◐</span>Grafite</button>
         <button class="theme-opt" data-mode="light" onclick="setTheme('light')"><span class="ic">☀</span>Claro</button>
         <button class="theme-opt" data-mode="dark" onclick="setTheme('dark')"><span class="ic">🌙</span>Escuro</button>
         <button class="theme-opt" data-mode="system" onclick="setTheme('system')"><span class="ic">🖥</span>Padrão do sistema</button>
@@ -4435,17 +4460,20 @@ function toggleGroup(id){document.getElementById(id).classList.toggle('open');}
 
 /* ---------- tema: claro / escuro / padrão do sistema ---------- */
 const THEME_KEY='cnab-theme';
-function getThemeMode(){ try{ return localStorage.getItem(THEME_KEY)||'system'; }catch(e){ return 'system'; } }
+function getThemeMode(){ try{ return localStorage.getItem(THEME_KEY)||'grafite'; }catch(e){ return 'grafite'; } }
 function resolveTheme(mode){
   if(mode==='system'){ return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+  if(mode==='grafite') return 'dark';
   return mode;
 }
 function applyTheme(){
   const mode=getThemeMode();
   document.documentElement.setAttribute('data-theme', resolveTheme(mode));
+  if(mode==='grafite') document.documentElement.setAttribute('data-tone','grafite');
+  else document.documentElement.removeAttribute('data-tone');
   // reflete o modo escolhido nos controles (menu + botão do cabeçalho + botão flutuante)
   document.querySelectorAll('.theme-opt').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
-  const ic={light:'☀️',dark:'🌙',system:'🖥️'}, lb={light:'Claro',dark:'Escuro',system:'Padrão do sistema'};
+  const ic={grafite:'◐',light:'☀️',dark:'🌙',system:'🖥️'}, lb={grafite:'Grafite',light:'Claro',dark:'Escuro',system:'Padrão do sistema'};
   const el=document.getElementById('themeBtn');
   if(el){
     el.textContent=ic[mode]||'🖥️';
@@ -4454,7 +4482,7 @@ function applyTheme(){
   }
 }
 function setTheme(mode){ try{ localStorage.setItem(THEME_KEY,mode); }catch(e){} applyTheme(); }
-function cycleTheme(){ const order=['light','dark','system']; setTheme(order[(order.indexOf(getThemeMode())+1)%order.length]); }
+function cycleTheme(){ const order=['grafite','light','dark','system']; setTheme(order[(order.indexOf(getThemeMode())+1)%order.length]); }
 // quando em "padrão do sistema", acompanha a mudança do SO em tempo real
 if(window.matchMedia){ try{ window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{ if(getThemeMode()==='system') applyTheme(); }); }catch(e){} }
 
