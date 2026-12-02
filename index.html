@@ -335,6 +335,17 @@
   .grp-tit{position:relative;margin:0 0 14px 6px;padding:2px 0 0 18px;border-left:2px dashed var(--line)}
   .grp-lbl{font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
   .grp-lote>.grp-lbl{color:var(--green-dk)}
+  .tit-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:10px 16px;background:#fff;
+    border:1px solid var(--line);border-radius:12px;cursor:pointer;user-select:none;font-size:13px}
+  .tit-head .tit-forma{font-weight:650}
+  .tit-head .it{display:flex;gap:5px;align-items:baseline}
+  .tit-head .it .lbl{color:var(--muted);font-size:11px}
+  .tit-head .it b{font-weight:650}
+  .tit-head .chev{margin-left:auto}
+  .grp-tit.collapsed .tit-head .chev{transform:rotate(-90deg)}
+  .grp-tit.collapsed>.grp-body{display:none}
+  .grp-tit:not(.collapsed)>.tit-head{margin-bottom:6px}
+  .rec-sub.hdr{gap:6px 18px}
   .grp-tit .rec{margin-bottom:0;border-radius:0}
   .grp-tit .rec+.rec{border-top:0}
   .grp-tit .rec:first-child{border-radius:12px 12px 0 0}
@@ -453,7 +464,7 @@
   [data-theme="dark"] .ed-fld input.bad{background:#2a1512;border-color:#c0392b;color:#f0a89f}
   [data-theme="dark"] .b-ghost{background:#171e1a;color:var(--ink)}
   [data-theme="dark"] .modal .card{background:#141a17}
-  [data-theme="dark"] .summary,[data-theme="dark"] .rec,[data-theme="dark"] .vpanel,[data-theme="dark"] .empty{background:#141a17}
+  [data-theme="dark"] .summary,[data-theme="dark"] .rec,[data-theme="dark"] .tit-head,[data-theme="dark"] .vpanel,[data-theme="dark"] .empty{background:#141a17}
   [data-theme="dark"] .rf-chip,[data-theme="dark"] .rec-search-bar{background:#171e1a}
   [data-theme="dark"] .rec-doc{background:#1e2622}
   [data-theme="dark"] tbody td,[data-theme="dark"] .vpanel li{border-bottom-color:var(--line)}
@@ -506,7 +517,7 @@
     --hl:#5d5330; --hl-bd:#d8aa2c;
   }
   [data-tone="grafite"] header,[data-tone="grafite"] .drawer .d-head{background:#252a2f}
-  [data-tone="grafite"] .drawer,[data-tone="grafite"] .modal .card,[data-tone="grafite"] .summary,[data-tone="grafite"] .rec,
+  [data-tone="grafite"] .drawer,[data-tone="grafite"] .modal .card,[data-tone="grafite"] .summary,[data-tone="grafite"] .rec,[data-tone="grafite"] .tit-head,
   [data-tone="grafite"] .vpanel,[data-tone="grafite"] .empty,[data-tone="grafite"] textarea,[data-tone="grafite"] input,
   [data-tone="grafite"] .bc-in{background:#3a4148}
   [data-tone="grafite"] .rf-chip,[data-tone="grafite"] .rec-search-bar,[data-tone="grafite"] .b-ghost{background:#3f474f}
@@ -3500,13 +3511,32 @@ function render(lines){
   {
     const bkG=BANKS[activeBankCode]||BANKS[DEFAULT_BANK];
     const isTLg=k=>(bkG.trailerLoteKeys||['5']).includes(k);
-    let html='', inLote=false, inTit=false, nLote=0, nTit=0;
-    const fechaTit=()=>{ if(inTit){ html+='</div></div>'; inTit=false; } };
+    let html='', inLote=false, inTit=false, nLote=0, nTit=0, formaLote='', titRecs=[];
+    const fechaTit=()=>{
+      if(!inTit) return;
+      inTit=false;
+      const id=titRecs.map(x=>RECIDENT[x.idx]).find(Boolean)||{};
+      let nE=0,nW=0;
+      titRecs.forEach(x=>{ const s=ISSUES[x.idx]||{fields:{},rec:[]};
+        [...Object.values(s.fields),...s.rec].forEach(v=>{ if(v.sev==='error') nE++; else if(v.sev==='warn') nW++; }); });
+      const flag=nE?`<span class="rec-flag e">${nE} erro${nE>1?'s':''}</span>`:nW?`<span class="rec-flag w">${nW} atenção</span>`:'';
+      const st=IS_RETORNO?titRecs.map(x=>ocorrenciasDe(x)).find(Boolean):null;
+      const stChip=st?`<span class="rec-ext oc-${st[0].status}">${OCORR_ROTULO[st[0].status]}</span>`:'';
+      const it=(l,v)=>v?`<span class="it"><span class="lbl">${l}</span><b>${esc(v)}</b></span>`:'';
+      html+=`<div class="grp-tit collapsed"><div class="tit-head" role="button" tabindex="0" aria-expanded="false" onclick="toggleTit(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTit(this)}">`
+        +`<span class="badge">Título ${nTit}</span>`
+        +(formaLote?`<span class="tit-forma">${esc(formaLote)}</span>`:'')
+        +it('Favorecido',id.nome)+it('Valor',id.valor)+it('Pagamento',id.data)+flag+stChip
+        +`<span class="chev">▾</span></div><div class="grp-body">`+titRecs.map(renderRecord).join('')+'</div></div>';
+      titRecs=[];
+    };
     const fechaLote=()=>{ fechaTit(); if(inLote){ html+='</div></div>'; inLote=false; } };
     DATA.forEach(r=>{
       if(r.key==='0'||r.key==='9'){ fechaLote(); html+=renderRecord(r); return; }
       if(isHeaderLote(bkG,r.key)){
         fechaLote(); nLote++; nTit=0; inLote=true;
+        { const fl=(LAYOUTS[r.key]||{fields:[]}).fields.find(x=>/^Forma de Lan.amento$/.test(x.name));
+          const ip=fl&&interp(r.line,fl); formaLote=ip?ip.txt:(fl?slice(r.line,fl.de,fl.ate).trim():''); }
         html+=`<div class="grp-lote"><div class="grp-lbl">Lote ${nLote}</div><div class="grp-body">`+renderRecord(r);
         return;
       }
@@ -3514,9 +3544,8 @@ function render(lines){
       const inicia=!!(bkG.valueField&&bkG.valueField(r));
       if(inicia||!inTit){
         fechaTit(); nTit++; inTit=true;
-        html+=`<div class="grp-tit"><div class="grp-lbl">Título ${nTit}</div><div class="grp-body">`;
       }
-      html+=renderRecord(r);
+      titRecs.push(r);
     });
     fechaLote();
     root.innerHTML = html;
@@ -3627,6 +3656,17 @@ function renderRecord(r){
       if(id.data)  its.push(`<span class="it"><span class="lbl">Pagamento</span><b>${esc(id.data)}</b></span>`);
       if(its.length) subLine=`<div class="rec-sub">${its.join('')}</div>`;
     }
+    const bkH=BANKS[activeBankCode]||BANKS[DEFAULT_BANK];
+    const hdrIts = r.key==='0' ? [['Pagador',/^Nome da Empresa/],['CNPJ/CPF',/^N\S* de Inscri..o/]]
+                 : isHeaderLote(bkH,r.key) ? [['Serviço',/^Tipo d[eo] Servi.o$/],['Forma de lançamento',/^Forma de Lan.amento$/]] : null;
+    if(hdrIts && lay){
+      const its=hdrIts.map(([lbl,re])=>{
+        const f=lay.fields.find(x=>re.test(x.name)); if(!f) return '';
+        const ip=interp(r.line,f); const v=ip?ip.txt:slice(r.line,f.de,f.ate).trim();
+        return v?`<span class="it"><span class="lbl">${lbl}</span><b>${esc(v)}</b></span>`:'';
+      }).filter(Boolean);
+      if(its.length) subLine=`<div class="rec-sub hdr">${its.join('')}</div>`;
+    }
   }
   const collapsed = ' collapsed';   // painéis começam recolhidos; "Expandir tudo" abre todos
   const retSt = IS_RETORNO ? (statusPrincipal(r)||'') : '';
@@ -3705,6 +3745,13 @@ function toggle(i){
   const head=card.querySelector('.rec-head');
   if(head) head.setAttribute('aria-expanded', collapsed?'false':'true');
 }
+function toggleTit(head){
+  const g=head.parentElement;
+  const collapsed=g.classList.toggle('collapsed');
+  head.setAttribute('aria-expanded', collapsed?'false':'true');
+  if(!collapsed) g.querySelectorAll('.rec').forEach(c=>{ ensureRecBody(c); c.classList.remove('collapsed');
+    const h=c.querySelector('.rec-head'); if(h) h.setAttribute('aria-expanded','true'); });
+}
 function recKey(e,i){ if(e.key==='Enter'||e.key===' '||e.key==='Spacebar'){ e.preventDefault(); toggle(i); } }
 /* expande/recolhe todos os painéis visíveis de uma vez */
 function toggleAllRecs(){
@@ -3721,6 +3768,8 @@ function toggleAllRecs(){
     const head=c.querySelector('.rec-head');
     if(head) head.setAttribute('aria-expanded', abre?'true':'false');
   });
+  document.querySelectorAll('#records .grp-tit').forEach(g=>{ g.classList.toggle('collapsed',!abrir);
+    const h=g.querySelector('.tit-head'); if(h) h.setAttribute('aria-expanded', abrir?'true':'false'); });
   if(abrir && cards.length>LIM) showToast('Abertos os primeiros '+LIM+' de '+cards.length+' registros — use a busca para filtrar.');
   if(btn) btn.textContent = abrir ? 'Recolher tudo' : 'Expandir tudo';
 }
