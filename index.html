@@ -86,6 +86,9 @@
   .d-sub button{width:100%;text-align:left;background:transparent;border:0;padding:9px 12px 9px 32px;
     border-radius:8px;font-size:13px;color:var(--ink);cursor:pointer;display:flex;gap:9px;align-items:center}
   .d-sub button:hover{background:var(--green-soft);color:var(--green-dk)}
+  .d-group>.d-top>span:first-child{width:22px;flex:none;text-align:center}
+  .d-sub button{padding-left:44px}
+  .d-sub button>span:first-child{width:26px;flex:none;text-align:center;white-space:nowrap}
   .d-sub .ic{font-family:ui-monospace,Menlo,monospace;letter-spacing:-1px;font-weight:800;color:var(--green)}
   .d-sub button.active{background:var(--green-soft);color:var(--green-dk);font-weight:700}
   .d-sub button.active:hover{background:var(--green-soft)}
@@ -517,8 +520,11 @@
   [data-theme="dark"] body.vmode tr.fld-error{background:#241210}
   [data-theme="dark"] body.vmode tr.fld-error .raw-v{border-color:#5a2a24;background:#2a1512}
   [data-theme="dark"] body.vmode tr.fld-warn{background:#241d10}
-  [data-theme="dark"] .rec-flag.e{background:#2a1512;color:#f0a89f}
-  [data-theme="dark"] .rec-flag.w{background:#241d10;color:var(--amber)}
+  [data-theme="dark"] body.vmode .rec-flag.e{background:#2a1512;color:#f0a89f}
+  [data-theme="dark"] body.vmode .rec-flag.w{background:#241d10;color:var(--amber)}
+  [data-tone="grafite"] body.vmode .rec-flag.e{background:#4a2c29}
+  [data-tone="grafite"] body.vmode .rec-flag.w{background:#4a3f29}
+  [data-theme="dark"] .rsb-all:hover{background:rgba(255,255,255,.12)}
   [data-theme="dark"] .loader.dragover::after{background:rgba(23,39,27,.92)}
   [data-theme="dark"][data-tone="grafite"]{
     --green:#4fb062; --green-dk:#8fd8a0; --green-soft:#2c3d33;
@@ -3754,7 +3760,7 @@ function ensureRecBody(card){
   const r=DATA[+card.id.slice(3)];
   if(r){ body.innerHTML=recBodyHTML(r); body.removeAttribute('data-lazy'); }
 }
-window.addEventListener('beforeprint',()=>document.querySelectorAll('#records .rec').forEach(ensureRecBody));
+window.addEventListener('beforeprint',()=>document.querySelectorAll('#records .rec').forEach((c,n)=>{ if(n<1000) ensureRecBody(c); }));
 function toggle(i){
   const card=document.getElementById('rec'+i);
   ensureRecBody(card);
@@ -4024,7 +4030,10 @@ function focusIssue(rec,de,ate){
   if(!document.body.classList.contains('vmode')) toggleVMode();
   const card=document.getElementById('rec'+rec);
   ensureRecBody(card);
-  card.classList.remove('collapsed');
+  card.classList.remove('collapsed','rec-nomatch');
+  const h=card.querySelector('.rec-head'); if(h) h.setAttribute('aria-expanded','true');
+  const g=card.closest('.grp-tit');
+  if(g&&g.classList.contains('collapsed')){ g.classList.remove('collapsed'); const th=g.querySelector('.tit-head'); if(th) th.setAttribute('aria-expanded','true'); }
   if(de){
     const tr=card.querySelector('tbody tr[data-de="'+de+'"][data-ate="'+ate+'"]');
     if(tr){highlight(tr);}
