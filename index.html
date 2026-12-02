@@ -364,7 +364,7 @@
   .rec-search{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:14px;color:var(--ink);font-family:inherit}
   .rec-search::placeholder{color:var(--muted)}
   .rsb-clear{border:0;background:var(--paper);color:var(--muted);cursor:pointer;border-radius:50%;width:22px;height:22px;
-    line-height:1;font-size:16px;flex:none;display:grid;place-items:center}
+    padding:0;line-height:0;flex:none;display:grid;place-items:center}
   .rsb-clear:hover{background:#e6ebe7;color:var(--ink)}
   .rsb-clear[hidden]{display:none}
   [data-theme="dark"] .rsb-clear{background:transparent}
@@ -694,7 +694,7 @@
     <span class="rsb-ico" aria-hidden="true">🔎</span>
     <input id="recSearch" class="rec-search" type="text" placeholder="Buscar por título, favorecido, documento ou linha…" oninput="applyRecSearch()" aria-label="Buscar registros">
     <span class="rsb-count" id="recSearchCount"></span>
-    <button class="rsb-clear" id="recSearchClear" onclick="clearRecSearch()" hidden aria-label="Limpar busca">×</button>
+    <button class="rsb-clear" id="recSearchClear" onclick="clearRecSearch()" hidden aria-label="Limpar busca"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M1 1l8 8M9 1l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
     <button class="rsb-all" onclick="toggleAllRecs()" id="btnToggleAll">Expandir tudo</button>
   </div>
   <div id="records"></div>
