@@ -346,6 +346,10 @@
   .grp-tit.collapsed>.grp-body{display:none}
   .grp-tit:not(.collapsed)>.tit-head{margin-bottom:6px}
   .rec-sub.hdr{gap:6px 18px}
+  .grp-tit.tit-err>.tit-head{border-left:4px solid #e05a4b}
+  .grp-tit.tit-warn>.tit-head{border-left:4px solid #e0a13a}
+  .grp-tit.tit-err>.tit-head .badge{background:#e05a4b;color:#fff}
+  .grp-tit.tit-warn>.tit-head .badge{background:#e0a13a;color:#1d1d1d}
   .grp-tit .rec{margin-bottom:0;border-radius:0}
   .grp-tit .rec+.rec{border-top:0}
   .grp-tit .rec:first-child{border-radius:12px 12px 0 0}
@@ -3526,7 +3530,8 @@ function render(lines){
       const st=IS_RETORNO?titRecs.map(x=>ocorrenciasDe(x)).find(Boolean):null;
       const stChip=st?`<span class="rec-ext oc-${st[0].status}">${OCORR_ROTULO[st[0].status]}</span>`:'';
       const it=(l,v)=>v?`<span class="it"><span class="lbl">${l}</span><b>${esc(v)}</b></span>`:'';
-      html+=`<div class="grp-tit collapsed"><div class="tit-head" role="button" tabindex="0" aria-expanded="false" onclick="toggleTit(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTit(this)}">`
+      const sev=nE?'tit-err':nW?'tit-warn':'tit-ok';
+      html+=`<div class="grp-tit collapsed ${sev}"><div class="tit-head" role="button" tabindex="0" aria-expanded="false" onclick="toggleTit(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTit(this)}">`
         +`<span class="badge">Título ${nTit}</span>`
         +(formaLote?`<span class="tit-forma">${esc(formaLote)}</span>`:'')
         +it('Favorecido',id.nome)+it('Valor',id.valor)+it('Pagamento',id.data)+flag+stChip
