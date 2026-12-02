@@ -348,6 +348,7 @@
   .grp-tit.collapsed .tit-head .chev{transform:rotate(-90deg)}
   .grp-tit.collapsed>.grp-body{display:none}
   .grp-tit:not(.collapsed)>.tit-head{margin-bottom:6px}
+  .grp-tit>.grp-body{margin-left:28px}
   .rec-sub.hdr{gap:6px 18px}
   .grp-tit.tit-err>.tit-head{border-left:4px solid #e05a4b}
   .grp-tit.tit-warn>.tit-head{border-left:4px solid #e0a13a}
@@ -3713,7 +3714,8 @@ function recBodyHTML(r){
     const ip=interp(r.line,f);
     const showRaw = raw.replace(/ /g,'·');
     const empty = raw.trim()==='';
-    const fi2=recIss.fields[f.de+'-'+f.ate];
+    const fi2=recIss.fields[f.de+'-'+f.ate]
+      || Object.values(recIss.fields).filter(x=>x.de<=f.ate && x.ate>=f.de).sort((a,b)=>(a.sev==='error'?0:1)-(b.sev==='error'?0:1))[0];
     const fcls=fi2?(fi2.sev==='error'?'fld-error':'fld-warn'):'';
     const vmsg=fi2?`<span class="vmsg ${fi2.sev}">${fi2.sev==='error'?'✕':'⚠'} ${esc(fi2.msg)}</span>`:'';
     return `<tr class="${f.filler?'filler ':''}${fcls}" data-rec="${r.idx}" data-de="${f.de}" data-ate="${f.ate}" onclick="highlight(this)">
@@ -3726,7 +3728,9 @@ function recBodyHTML(r){
   const extNote = inManual ? '' : `<div class="rec-note">ℹ <b>Segmento fora do manual do ${esc(bankName)}.</b> `
     + (ref ? `Exibido pelo leiaute genérico FEBRABAN apenas como referência` : `Não há leiaute de referência disponível`)
     + ` e <b>não foi validado</b> pelas regras específicas do ${esc(bankName)}.</div>`;
-  const recMsgs = recIss.rec.map(x=>`<div class="vmsg ${x.sev}" style="padding:0 16px 8px">${x.sev==='error'?'✕':'⚠'} ${esc(x.msg)}</div>`).join('');
+  const orfaos = lay ? Object.values(recIss.fields).filter(x=>!lay.fields.some(f=>x.de<=f.ate && x.ate>=f.de))
+    .map(x=>({sev:x.sev,msg:x.msg+' (pos. '+x.de+'-'+x.ate+')'})) : [];
+  const recMsgs = recIss.rec.concat(orfaos).map(x=>`<div class="vmsg ${x.sev}" style="padding:0 16px 8px">${x.sev==='error'?'✕':'⚠'} ${esc(x.msg)}</div>`).join('');
   let retBlock='';
   if(IS_RETORNO){
     const oc=ocorrenciasDe(r);
