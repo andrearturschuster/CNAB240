@@ -282,7 +282,10 @@
   body.vmode .vmsg{display:block}
   .vmsg.error{color:#c0392b}.vmsg.warn{color:var(--amber)}
   body.vmode tr.fld-error{background:#fdeceb}
-  body.vmode tr.fld-error td:first-child{box-shadow:inset 3px 0 0 #c0392b}
+  body.vmode tr.fld-error td:first-child{box-shadow:inset 4px 0 0 #e05a4b;color:#e05a4b;font-weight:700}
+  body.vmode tr.fld-warn td:first-child{color:#d08a1c;font-weight:700}
+  body.vmode tr.fld-error .raw-v{border-width:2px!important}
+  body.vmode tr.fld-warn .raw-v{border:2px solid #e0a13a}
   body.vmode tr.fld-error .raw-v{border-color:#e0a39d;background:#fbeae8}
   body.vmode tr.fld-error .interp{display:none}
   body.vmode tr.fld-warn{background:#fbf4e6}
@@ -538,8 +541,10 @@
   [data-tone="grafite"] .rec-flag.e,[data-tone="grafite"] .ret-note.rejeitado,[data-tone="grafite"] .oc-badge.rejeitado,
   [data-tone="grafite"] .rec-ext.oc-rejeitado{background:#4a2c29}
   [data-tone="grafite"] .oc-badge.pago,[data-tone="grafite"] .rec-ext.oc-pago{background:#2c4734}
-  [data-tone="grafite"] body.vmode tr.fld-error{background:#45302d}
-  [data-tone="grafite"] body.vmode tr.fld-warn{background:#463d2b}
+  [data-tone="grafite"] body.vmode tr.fld-error{background:#5a2f2a}
+  [data-tone="grafite"] body.vmode tr.fld-warn{background:#55462a}
+  [data-tone="grafite"] body.vmode tr.fld-error .raw-v{background:#3a2522;border-color:#e05a4b}
+  [data-tone="grafite"] body.vmode tr.fld-warn .raw-v{background:#3d3424;border-color:#e0a13a}
   /* controles de tema */
   .theme-btn{width:38px;height:38px;border-radius:9px;background:rgba(255,255,255,.14);border:0;cursor:pointer;
     display:grid;place-items:center;flex:0 0 auto;padding:0;font-size:17px;line-height:1}
